@@ -1,0 +1,32 @@
+package in.atgo.atgouser.activity;
+
+import static in.atgo.atgouser.utils.SessionManager.tremcodition;
+
+import android.os.Build;
+import android.os.Bundle;
+import android.text.Html;
+import android.widget.TextView;
+
+import in.atgo.atgouser.R;
+import in.atgo.atgouser.utils.SessionManager;
+
+import butterknife.BindView;
+import butterknife.ButterKnife;
+
+public class TramsAndConditionActivity extends BaseActivity {
+    @BindView(R.id.txt_privacy)
+    TextView txtPrivacy;
+    SessionManager sessionManager;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_trams_and_condition);
+        ButterKnife.bind(this);
+        sessionManager = new SessionManager(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            txtPrivacy.setText(Html.fromHtml(sessionManager.getStringData(tremcodition), Html.FROM_HTML_MODE_COMPACT));
+        } else {
+            txtPrivacy.setText(Html.fromHtml(sessionManager.getStringData(tremcodition)));
+        }
+    }
+}

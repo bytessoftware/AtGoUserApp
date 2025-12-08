@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="in.atgo.atgouser">
+    <queries>
+        <package android:name="com.whatsapp" />
+    </queries>
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
+    <application
+        android:name="in.atgo.atgouser.MyApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true"
+        tools:ignore="GoogleAppIndexingWarning">
+        <activity android:name="in.atgo.atgouser.activity.WallateHistryActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"/>
+        <activity android:name="in.atgo.atgouser.activity.ReferlActivity" android:screenOrientation="portrait" android:exported="true"/>
+        <activity android:name="in.atgo.atgouser.activity.WalletActivity" android:screenOrientation="portrait" android:exported="true"/>
+        <activity android:name="in.atgo.atgouser.activity.PaypalActivity" android:screenOrientation="portrait" android:exported="true"/>
+        <activity android:name="in.atgo.atgouser.activity.ChanegPasswordActivity" android:screenOrientation="portrait" android:exported="true"/>
+        <activity
+            android:name="in.atgo.atgouser.activity.BaseActivity"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity"
+            android:exported="true"
+            />
+        <activity
+            android:name="in.atgo.atgouser.activity.AboutsActivity"
+            android:label="About"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.TramsAndConditionActivity"
+            android:label="Terms &amp; Conditions"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.PrivecyPolicyActivity"
+            android:label="Privacy &amp; Policy"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.ContectusActivity"
+            android:label="Contact us"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.CoupunActivity"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity"
+            android:exported="true"/>
+        <activity
+            android:name="in.atgo.atgouser.activity.NotificationActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.ItemDetailsActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:theme="@style/AppTheme.NoActionBar"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.SelectAreaActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.InfoActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:theme="@style/AppTheme.NoActionBar"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.ForgotActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.MyOrderListActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.ProfileActivity"
+            android:label="My Profile"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.AddressActivity"
+            android:label="My Address"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.FeedBackActivity"
+            android:label="FeedBack"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.RatesActivity"
+            android:label="Rate us"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.HomeActivity"
+            android:label="@string/title_activity_home"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustNothing"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.SingActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme2"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.LoginActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:theme="@style/AppTheme2"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.FirstActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.NoActionBar"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="in.atgo.atgouser.activity.PopRatesActivity"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Dialog"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.RazerpayActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.MainActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.NotificationDetailsActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
+            android:name="in.atgo.atgouser.activity.VerifyPhoneActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:ignore="LockedOrientationActivity" />
+    </application>
+
+</manifest>

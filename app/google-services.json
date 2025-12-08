@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "99338517551",
+    "project_id": "atgo-users",
+    "storage_bucket": "atgo-users.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:99338517551:android:cd5e8affb5c49f6d8a1ada",
+        "android_client_info": {
+          "package_name": "in.atgo.atgouser"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "99338517551-mmr28mb7phkm8j3cikqmqje6rhb5icnj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.atgo.atgouser",
+            "certificate_hash": "b0203864b17d64c40e6e0f47ea3cb4de9df80a7d"
+          }
+        },
+        {
+          "client_id": "99338517551-4nvv5p5uhsoag2do42l46c99ho2551gm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4agtvh3SBynMn-izYJJJiVwvwnYuRW1E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "99338517551-4nvv5p5uhsoag2do42l46c99ho2551gm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
