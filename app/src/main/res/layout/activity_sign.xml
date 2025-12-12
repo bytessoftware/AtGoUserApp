@@ -87,6 +87,7 @@
                     android:padding="12dp"
                     android:textColor="@color/colorGrey2"
                     android:textColorHint="@color/colorGrey" />
+
             </LinearLayout>
 
 
@@ -135,7 +136,6 @@
                 android:layout_marginTop="15dp">
 
                 <EditText
-                    android:visibility="gone"
                     android:id="@+id/ed_password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -12,7 +12,7 @@ public class LoginUser {
     private String mResponseMsg;
     @SerializedName("Result")
     private String mResult;
-    @SerializedName("data")
+    @SerializedName("user")
     private User mUser;
     @SerializedName("d_charge")
     private int dCharge;

@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.activity.HomeActivity;
 import in.atgo.atgouser.activity.MyOrderListActivity;
+import in.atgo.atgouser.databinding.FragmentMyOrderBinding;
 import in.atgo.atgouser.model.Order;
 import in.atgo.atgouser.model.OrderDatum;
 import in.atgo.atgouser.model.RestResponse;
@@ -34,21 +35,13 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import retrofit2.Call;
 
 
 public class MyOrderFragment extends Fragment implements GetResult.MyListener {
 
-    @BindView(R.id.lvl_mycard)
-    LinearLayout lvlMycard;
-    Unbinder unbinder;
-    @BindView(R.id.txt_notfound)
-    TextView txtNotfound;
-    @BindView(R.id.lvl_notfound)
-    LinearLayout lvlNotfound;
+    private FragmentMyOrderBinding binding;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,15 +56,15 @@ public class MyOrderFragment extends Fragment implements GetResult.MyListener {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_my_order, container, false);
+        binding = FragmentMyOrderBinding.inflate(inflater, container, false);
+
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(getActivity());
         user = sessionManager.getUserDetails();
         orderData = new ArrayList<>();
         HomeActivity.getInstance().setFrameMargin(0);
         getHistry();
-        unbinder = ButterKnife.bind(this, view);
-        return view;
+        return binding.getRoot();
     }
 
     private void getHistry() {
@@ -100,16 +93,16 @@ public class MyOrderFragment extends Fragment implements GetResult.MyListener {
                     orderData = new ArrayList<>();
                     orderData.addAll(order.getData());
                     if (!orderData.isEmpty()) {
-                        setJoinPlayrList(lvlMycard, orderData);
+                        setJoinPlayrList(binding.lvlMycard, orderData);
                     } else {
                         custPrograssbar.closePrograssBar();
-                        lvlNotfound.setVisibility(View.VISIBLE);
-                        txtNotfound.setText("" + order.getResponseMsg());
+                        binding.lvlNotfound.setVisibility(View.VISIBLE);
+                        binding.txtNotfound.setText("" + order.getResponseMsg());
                     }
                 }else {
                     custPrograssbar.closePrograssBar();
-                    lvlNotfound.setVisibility(View.VISIBLE);
-                    txtNotfound.setText("" + order.getResponseMsg());
+                    binding.lvlNotfound.setVisibility(View.VISIBLE);
+                    binding.txtNotfound.setText("" + order.getResponseMsg());
                 }
 
             }else if (callNo.equalsIgnoreCase("2")) {
@@ -121,7 +114,7 @@ public class MyOrderFragment extends Fragment implements GetResult.MyListener {
                     OrderDatum datum=orderData.get(positionOrd);
                     datum.setStatus("cancelled");
                     orderData.set(positionOrd,datum);
-                    setJoinPlayrList(lvlMycard, orderData);
+                    setJoinPlayrList(binding.lvlMycard, orderData);
                 }
             }
         } catch (Exception e) {
@@ -168,7 +161,8 @@ public class MyOrderFragment extends Fragment implements GetResult.MyListener {
                 txtOrdcancel.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        String phone_number = "+918004329325";
+//                        String phone_number = "+918004329325";
+                        String phone_number = "+917065360993";
 
                         // Getting instance of Intent with action as ACTION_CALL
                         Intent phone_intent = new Intent(Intent.ACTION_DIAL);
@@ -207,7 +201,7 @@ public class MyOrderFragment extends Fragment implements GetResult.MyListener {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
+        binding = null;
     }
     @Override
     public void onResume() {

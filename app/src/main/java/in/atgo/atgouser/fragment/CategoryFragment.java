@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.activity.HomeActivity;
 import in.atgo.atgouser.adepter.CategoryAdp;
+import in.atgo.atgouser.databinding.FragmentCategoryBinding;
+import in.atgo.atgouser.databinding.FragmentHomeBinding;
 import in.atgo.atgouser.model.CatItem;
 import in.atgo.atgouser.model.Category;
 import in.atgo.atgouser.model.User;
@@ -29,26 +31,21 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import retrofit2.Call;
 
 
 public class CategoryFragment extends Fragment implements CategoryAdp.RecyclerTouchListener, GetResult.MyListener {
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
-    @BindView(R.id.recycler_view)
-    RecyclerView recyclerView;
     CategoryAdp adapter;
     List<CatItem> categoryList;
-    Unbinder unbinder;
     SessionManager sessionManager;
     User user;
     public CategoryFragment() {
         // Required empty public constructor
     }
 
+    FragmentCategoryBinding binding;
 
     public static CategoryFragment newInstance(String param1, String param2) {
         CategoryFragment fragment = new CategoryFragment();
@@ -68,13 +65,14 @@ public class CategoryFragment extends Fragment implements CategoryAdp.RecyclerTo
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_category, container, false);
-        unbinder = ButterKnife.bind(this, view);
+
+        binding = FragmentCategoryBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
         categoryList = new ArrayList<>();
         sessionManager = new SessionManager(getActivity());
         user = sessionManager.getUserDetails();
-        recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 3));
-        recyclerView.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 3));
+        binding.recyclerView.setItemAnimator(new DefaultItemAnimator());
         HomeActivity.getInstance().setFrameMargin(60);
         getCategory();
         return view;
@@ -119,7 +117,7 @@ public class CategoryFragment extends Fragment implements CategoryAdp.RecyclerTo
                 Category category = gson.fromJson(result.toString(), Category.class);
                 categoryList = category.getData();
                 adapter = new CategoryAdp(getActivity(), categoryList, this);
-                recyclerView.setAdapter(adapter);
+                binding.recyclerView.setAdapter(adapter);
             }
         } catch (Exception e) {
             e.printStackTrace();

@@ -13,21 +13,20 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.database.DatabaseHelper;
 import in.atgo.atgouser.database.MyCart;
+import in.atgo.atgouser.databinding.ReleteditemDaynemicCustomeBinding;
 import in.atgo.atgouser.model.ProductItem;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.utils.SessionManager;
 
 import java.text.DecimalFormat;
 import java.util.List;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
 
 public class ReletedItemDaynamicAdp extends RecyclerView.Adapter<ReletedItemDaynamicAdp.ViewHolder> {
     private List<ProductItem>  mData;
@@ -51,48 +50,49 @@ public class ReletedItemDaynamicAdp extends RecyclerView.Adapter<ReletedItemDayn
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View view = mInflater.inflate(R.layout.releteditem_daynemic_custome, parent, false);
-        return new ViewHolder(view);
+        ReleteditemDaynemicCustomeBinding binding =
+                ReleteditemDaynemicCustomeBinding.inflate(mInflater, parent, false);
+        return new ViewHolder(binding);
     }
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
-        holder.priceoofer.setPaintFlags(holder.priceoofer.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        holder.binding.priceoofer.setPaintFlags(holder.binding.priceoofer.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         ProductItem datum = mData.get(position);
         if (datum.getStock() == 0) {
-            holder.lvlOutofstock.setVisibility(View.VISIBLE);
+            holder.binding.lvlOutofstock.setVisibility(View.VISIBLE);
         } else {
-            holder.lvlOutofstock.setVisibility(View.GONE);
+            holder.binding.lvlOutofstock.setVisibility(View.GONE);
         }
-        Glide.with(mContext).load(APIClient.baseUrl + "/" + datum.getProductImage()).thumbnail(Glide.with(mContext).load(R.drawable.lodingimage)).into(holder.imgIcon);
-        holder.txtTitle.setText("" + datum.getProductName());
+        Glide.with(mContext).load(APIClient.baseUrl + "/" + datum.getProductImage()).thumbnail(Glide.with(mContext).load(R.drawable.lodingimage)).into(holder.binding.imgIcon);
+        holder.binding.txtTitle.setText("" + datum.getProductName());
         if (datum.getmDiscount() > 0) {
             double  res = (Double.parseDouble(datum.getPrice().get(0).getProductPrice()) / 100.0f)* datum.getmDiscount();
             res = Integer.parseInt(datum.getPrice().get(0).getProductPrice()) - res;
-            holder.priceoofer.setText(sessionManager.getStringData(SessionManager.currncy)  + datum.getPrice().get(0).getProductPrice());
-            holder.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy)  + new DecimalFormat("##.##").format(res));
-            holder.lvlOffer.setVisibility(View.VISIBLE);
-            holder.txtOffer.setText(datum.getmDiscount() + "% Off");
+            holder.binding.priceoofer.setText(sessionManager.getStringData(SessionManager.currncy)  + datum.getPrice().get(0).getProductPrice());
+            holder.binding.price.setText(sessionManager.getStringData(SessionManager.currncy)  + new DecimalFormat("##.##").format(res));
+            holder.binding.lvlOffer.setVisibility(View.VISIBLE);
+            holder.binding.txtOffer.setText(datum.getmDiscount() + "% Off");
         } else {
-            holder.lvlOffer.setVisibility(View.GONE);
-            holder.priceoofer.setVisibility(View.GONE);
-            holder.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy)  + datum.getPrice().get(0).getProductPrice());
+            holder.binding.lvlOffer.setVisibility(View.GONE);
+            holder.binding.priceoofer.setVisibility(View.GONE);
+            holder.binding.price.setText(sessionManager.getStringData(SessionManager.currncy)  + datum.getPrice().get(0).getProductPrice());
         }
         int qrt = helper.getCard(datum.getId(), datum.getPrice().get(0).getProductPrice());
         if (qrt >= 1) {
-            holder.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_red_shape));
-            holder.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_minus_rounded));
+            holder.binding.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_red_shape));
+            holder.binding.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_minus_rounded));
         } else {
-            holder.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_green_plus));
-            holder.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_plus_rounded));
+            holder.binding.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_green_plus));
+            holder.binding.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_plus_rounded));
         }
-        holder.lvlCardbg.setOnClickListener(new View.OnClickListener() {
+        holder.binding.lvlCardbg.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 int qrt = helper.getCard(datum.getId(), datum.getPrice().get(0).getProductPrice());
                 if (qrt >= 1) {
                     helper.deleteRData(datum.getId(),datum.getPrice().get(0).getProductPrice());
-                    holder.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_green_plus));
-                    holder.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_plus_rounded));
+                    holder.binding.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_green_plus));
+                    holder.binding.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_plus_rounded));
                 } else {
 
                     MyCart myCart = new MyCart();
@@ -104,8 +104,8 @@ public class ReletedItemDaynamicAdp extends RecyclerView.Adapter<ReletedItemDayn
                     myCart.setQty("1");
                     myCart.setDiscount(datum.getmDiscount());
                     Log.e("INsert", "--> " + helper.insertData(myCart));
-                    holder.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_red_shape));
-                    holder.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_minus_rounded));
+                    holder.binding.lvlCardbg.setBackground(mContext.getResources().getDrawable(R.drawable.bg_red_shape));
+                    holder.binding.imgCard.setImageDrawable(mContext.getDrawable(R.drawable.ic_minus_rounded));
                 }
 
             }
@@ -117,38 +117,13 @@ public class ReletedItemDaynamicAdp extends RecyclerView.Adapter<ReletedItemDayn
         return mData.size();
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        @BindView(R.id.txtTitle)
-        TextView txtTitle;
-        @BindView(R.id.txt_offer)
-        TextView txtOffer;
-        @BindView(R.id.price)
-        TextView txtPrice;
-        @BindView(R.id.priceoofer)
-        TextView priceoofer;
-        @BindView(R.id.lvl_offer)
-        LinearLayout lvlOffer;
-        @BindView(R.id.lvl_click)
-        LinearLayout lvlClick;
-        @BindView(R.id.img_icon)
-        ImageView imgIcon;
-        @BindView(R.id.lvl_cardbg)
-        LinearLayout lvlCardbg;
-        @BindView(R.id.img_card)
-        ImageView imgCard;
-        @BindView(R.id.lvl_outofstock)
-        LinearLayout lvlOutofstock;
-        ViewHolder(View itemView) {
-            super(itemView);
-            ButterKnife.bind(this, itemView);
-            lvlClick.setOnClickListener(this);
+    public class ViewHolder extends RecyclerView.ViewHolder {
 
-        }
+        final ReleteditemDaynemicCustomeBinding binding;
 
-        @Override
-        public void onClick(View view) {
-            if (mClickListener != null)
-                mClickListener.onItemClick(mData.get(getAdapterPosition()), getAdapterPosition());
+        public ViewHolder(@NonNull ReleteditemDaynemicCustomeBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 

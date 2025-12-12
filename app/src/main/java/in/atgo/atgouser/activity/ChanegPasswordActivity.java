@@ -8,6 +8,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityAboutsBinding;
+import in.atgo.atgouser.databinding.ActivityChanegPasswordBinding;
 import in.atgo.atgouser.model.RestResponse;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.retrofit.GetResult;
@@ -20,52 +22,47 @@ import com.google.gson.JsonParser;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class ChanegPasswordActivity extends AppCompatActivity implements GetResult.MyListener {
 
-    @BindView(R.id.ed_password)
-    TextInputEditText edPassword;
-    @BindView(R.id.ed_password1)
-    TextInputLayout edPassword1;
-    @BindView(R.id.ed_conpassword)
-    TextInputEditText edConpassword;
-    @BindView(R.id.ed_conpassword1)
-    TextInputLayout edConpassword1;
-    @BindView(R.id.btn_submit)
-    TextView btnSubmit;
     String phoneNumber;
+
+    ActivityChanegPasswordBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_chaneg_password);
-        ButterKnife.bind(this);
+        binding = ActivityChanegPasswordBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         phoneNumber = getIntent().getStringExtra("phone");
+        binding.btnSubmit.setOnClickListener(v -> {
+            if (validation()) {
+                setPassword();
+            }
+        });
     }
 
-    @OnClick(R.id.btn_submit)
+  /*  @OnClick(R.id.btn_submit)
     public void onClick() {
         if (validation())
             setPassword();
-    }
+    }*/
 
     public boolean validation() {
 
-        if (edPassword.getText().toString().isEmpty()) {
-            edPassword.setError("Enter Password");
+        if (binding.edPassword.getText().toString().isEmpty()) {
+            binding.edPassword.setError("Enter Password");
             return false;
         }
-        if (edConpassword.getText().toString().isEmpty()) {
-            edConpassword.setError("Enter Confirm");
+        if (binding.edConpassword.getText().toString().isEmpty()) {
+            binding.edConpassword.setError("Enter Confirm");
             return false;
         }
-        if (!edConpassword.getText().toString().equals(edPassword.getText().toString())) {
-            edConpassword.setError("Mismatch Password");
-            edPassword.setError("Mismatch Password");
+        if (!binding.edConpassword.getText().toString().equals(binding.edPassword.getText().toString())) {
+            binding.edConpassword.setError("Mismatch Password");
+            binding.edPassword.setError("Mismatch Password");
             return false;
         }
         return true;
@@ -74,7 +71,7 @@ public class ChanegPasswordActivity extends AppCompatActivity implements GetResu
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("pin", phoneNumber);
-            jsonObject.put("password", edPassword.getText().toString());
+            jsonObject.put("password", binding.edPassword.getText().toString());
             JsonParser jsonParser = new JsonParser();
             Call<JsonObject> call = APIClient.getInterface().getPinmatch((JsonObject) jsonParser.parse(jsonObject.toString()));
             GetResult getResult = new GetResult();

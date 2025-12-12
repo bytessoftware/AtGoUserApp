@@ -12,6 +12,8 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityAboutsBinding;
+import in.atgo.atgouser.databinding.ActivityAddressBinding;
 import in.atgo.atgouser.model.Address;
 import in.atgo.atgouser.model.Area;
 import in.atgo.atgouser.model.AreaD;
@@ -33,44 +35,31 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
+/*import butterknife.BindView;
 import butterknife.ButterKnife;
-import butterknife.OnClick;
+import butterknife.OnClick;*/
 import retrofit2.Call;
 
 public class AddressActivity extends BaseActivity implements GetResult.MyListener {
-    @BindView(R.id.ed_username)
-    EditText edUsername;
-    @BindView(R.id.ed_type)
-    EditText edType;
-    @BindView(R.id.ed_landmark)
-    EditText edLandmark;
     SessionManager sessionManager;
-    @BindView(R.id.ed_hoousno)
-    EditText edHoousno;
-    @BindView(R.id.ed_society)
-    EditText edSociety;
-    @BindView(R.id.ed_pinno)
-    EditText edPinno;
     String areaSelect,pinSelect;
     List<AreaD> areaDS = new ArrayList<>();
     List<PinCode> areaPC = new ArrayList<>();
-    @BindView(R.id.spinner)
-    Spinner spinner;
-    @BindView(R.id.spinnerPC)
-    Spinner spinner1;
     User user;
     Address address;
+
+    ActivityAddressBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_address);
-        ButterKnife.bind(this);
+        binding = ActivityAddressBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(AddressActivity.this);
         user = sessionManager.getUserDetails();
         address = (Address) getIntent().getSerializableExtra("MyClass");
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 areaSelect = areaDS.get(position).getName();
@@ -80,7 +69,7 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
                 Log.e("test","test");
             }
         });
-        spinner1.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinnerPC.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 pinSelect = areaPC.get(position).getName();
@@ -94,15 +83,25 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
         getPinCode();
         if (address != null)
             setcountaint(address);
+
+        binding.txtSave.setOnClickListener(v -> {
+            if (validation()) {
+                if (address != null) {
+                    updateUser(address.getId());
+                } else {
+                    updateUser("0");
+                }
+            }
+        });
     }
     private void setcountaint(Address address) {
-        edUsername.setText("" + address.getName());
-        edType.setText("" + address.getName());
-        edHoousno.setText("" + address.getHno());
-        edSociety.setText("" + address.getSociety());
-        edPinno.setText("" + address.getPincode());
-        edLandmark.setText("" + address.getLandmark());
-        edType.setText("" + address.getType());
+        binding.edUsername.setText("" + address.getName());
+        binding.edType.setText("" + address.getName());
+        binding.edHoousno.setText("" + address.getHno());
+        binding.edSociety.setText("" + address.getSociety());
+        binding.edPinno.setText("" + address.getPincode());
+        binding.edLandmark.setText("" + address.getLandmark());
+        binding.edType.setText("" + address.getType());
     }
 
     private void getArea() {
@@ -122,7 +121,7 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
         getResult.callForLogin(call, "3");
     }
 
-    @OnClick(R.id.txt_save)
+  /*  @OnClick(R.id.txt_save)
     public void onViewClicked() {
         if (validation()) {
             if (address != null) {
@@ -131,21 +130,21 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
                 updateUser("0");
             }
         }
-    }
+    }*/
 
     private void updateUser(String aid) {
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("uid", user.getId());
             jsonObject.put("aid", aid);
-            jsonObject.put("name", edUsername.getText().toString());
-            jsonObject.put("hno", edHoousno.getText().toString());
-            jsonObject.put("society", edSociety.getText().toString());
+            jsonObject.put("name", binding.edUsername.getText().toString());
+            jsonObject.put("hno", binding.edHoousno.getText().toString());
+            jsonObject.put("society", binding.edSociety.getText().toString());
             jsonObject.put("area", areaSelect);
-            jsonObject.put("landmark", edLandmark.getText().toString());
+            jsonObject.put("landmark", binding.edLandmark.getText().toString());
             //jsonObject.put("pincode", edPinno.getText().toString());
             jsonObject.put("pincode", pinSelect);
-            jsonObject.put("type", edType.getText().toString());
+            jsonObject.put("type", binding.edType.getText().toString());
             jsonObject.put("mobile", user.getMobile());
             jsonObject.put("password", user.getPassword());
             jsonObject.put("imei", Utiles.getIMEI(AddressActivity.this));
@@ -183,9 +182,9 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
                 }
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, arrayList);
                 dataAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                spinner.setAdapter(dataAdapter);
+                binding.spinner.setAdapter(dataAdapter);
                 int spinnerPosition = dataAdapter.getPosition(address.getArea());
-                spinner.setSelection(spinnerPosition);
+                binding.spinner.setSelection(spinnerPosition);
             }
             else if (callNo.equalsIgnoreCase("3")) {
                 Gson gson = new Gson();
@@ -199,9 +198,9 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
                 }
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, arrayList);
                 dataAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                spinner1.setAdapter(dataAdapter);
+                binding.spinnerPC.setAdapter(dataAdapter);
                 int spinnerPosition = dataAdapter.getPosition(address.getPincode());
-                spinner1.setSelection(spinnerPosition);
+                binding.spinnerPC.setSelection(spinnerPosition);
             }
         } catch (Exception e) {
 
@@ -210,20 +209,20 @@ public class AddressActivity extends BaseActivity implements GetResult.MyListene
     }
 
     public boolean validation() {
-        if (edUsername.getText().toString().isEmpty()) {
-            edUsername.setError("Enter Name");
+        if (binding.edUsername.getText().toString().isEmpty()) {
+            binding.edUsername.setError("Enter Name");
             return false;
         }
-        if (edHoousno.getText().toString().isEmpty()) {
-            edHoousno.setError("Enter House No");
+        if (binding.edHoousno.getText().toString().isEmpty()) {
+            binding.edHoousno.setError("Enter House No");
             return false;
         }
-        if (edSociety.getText().toString().isEmpty()) {
-            edSociety.setError("Enter Society");
+        if (binding.edSociety.getText().toString().isEmpty()) {
+            binding.edSociety.setError("Enter Society");
             return false;
         }
-        if (edLandmark.getText().toString().isEmpty()) {
-            edLandmark.setError("Enter Landmark");
+        if (binding.edLandmark.getText().toString().isEmpty()) {
+            binding.edLandmark.setError("Enter Landmark");
             return false;
         }
       /*  if (edPinno.getText().toString().isEmpty()) {

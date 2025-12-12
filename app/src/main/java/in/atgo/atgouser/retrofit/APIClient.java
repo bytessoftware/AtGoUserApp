@@ -9,7 +9,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class APIClient {
     static Retrofit retrofit = null;
     
-    public static String baseUrl = "https://admin.atgo.in/";
+//    public static String baseUrl = "https://admin.atgo.in/";
+    public static String baseUrl = "https://mypetkart.co.in";
     public static final String APPEND_URL = "api/";
 
     public static UserService getInterface() {
@@ -26,5 +27,6 @@ public class APIClient {
 
         return retrofit.create(UserService.class);
     }
+
 
 }

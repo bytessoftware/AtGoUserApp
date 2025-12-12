@@ -11,11 +11,17 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityOtpBinding;
+import in.atgo.atgouser.databinding.ActivityTramsAndConditionBinding;
 import in.atgo.atgouser.model.LoginUser;
+import in.atgo.atgouser.model.OtpRequest;
+import in.atgo.atgouser.model.OtpResponse;
 import in.atgo.atgouser.model.RestResponse;
 import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.retrofit.GetResult;
+import in.atgo.atgouser.retrofit.Retrofitinstance;
+import in.atgo.atgouser.retrofit.UserService;
 import in.atgo.atgouser.utils.CustPrograssbar;
 import in.atgo.atgouser.utils.SessionManager;
 import in.atgo.atgouser.utils.Utiles;
@@ -35,31 +41,11 @@ import org.json.JSONObject;
 
 import java.util.concurrent.TimeUnit;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.MyListener  {
-    @BindView(R.id.txt_mob)
-    TextView txtMob;
-    @BindView(R.id.ed_otp1)
-    TextInputEditText edOtp1;
-    @BindView(R.id.ed_otp2)
-    TextInputEditText edOtp2;
-    @BindView(R.id.ed_otp3)
-    TextInputEditText edOtp3;
-    @BindView(R.id.ed_otp4)
-    TextInputEditText edOtp4;
-    @BindView(R.id.ed_otp5)
-    TextInputEditText edOtp5;
-    @BindView(R.id.ed_otp6)
-    TextInputEditText edOtp6;
-
-    @BindView(R.id.btn_reenter)
-    TextView btnReenter;
-    @BindView(R.id.btn_timer)
-    TextView btnTimer;
     private String verificationId;
    // private FirebaseAuth mAuth;
 
@@ -71,11 +57,13 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
     SessionManager sessionManager;
     User user;
 
+    ActivityOtpBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_otp);
-        ButterKnife.bind(this);
+        binding = ActivityOtpBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(VerifyPhoneActivity.this);
         custPrograssbar = new CustPrograssbar();
         if (Utiles.isvarification == 2) {
@@ -87,25 +75,55 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
         phonenumber = getIntent().getStringExtra("phone");
         phonecode = getIntent().getStringExtra("code");
         random=getIntent().getStringExtra("OtpCode");
-        //sendVerificationCode(phonecode + phonenumber);
-        txtMob.setText("We have sent you an SMS on " + phonecode + " " + phonenumber + "\n with 4 digit verification code");
+//        sendVerificationCode(phonecode + phonenumber);
+        binding.txtMob.setText("We have sent you an SMS on " + phonecode + " " + phonenumber + "\n with 6 digit verification code");
         try {
             new CountDownTimer(60000, 1000) {
                 @Override
                 public void onTick(long millisUntilFinished) {
                     long seconds = TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished);
-                    btnTimer.setText(seconds + " Secound Wait");
+                    binding.btnTimer.setText(seconds + " Secound Wait");
                 }
 
                 @Override
                 public void onFinish() {
-                    btnReenter.setVisibility(View.VISIBLE);
-                    btnTimer.setVisibility(View.GONE);
+                    binding.btnReenter.setVisibility(View.VISIBLE);
+                    binding.btnTimer.setVisibility(View.GONE);
                 }
             }.start();
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        binding.btnSend.setOnClickListener(v -> {
+            if (validation()) {
+                loginUser();
+            }
+        });
+
+        binding.btnReenter.setOnClickListener(v -> {
+            sendOtp();
+            binding.btnReenter.setVisibility(View.GONE);
+            binding.btnTimer.setVisibility(View.VISIBLE);
+
+            try {
+                new CountDownTimer(60000, 1000) {
+                    @Override
+                    public void onTick(long millisUntilFinished) {
+                        long seconds = TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished);
+                        binding.btnTimer.setText(seconds + " Secound Wait");
+                    }
+
+                    @Override
+                    public void onFinish() {
+                        binding.btnReenter.setVisibility(View.VISIBLE);
+                        binding.btnTimer.setVisibility(View.GONE);
+                    }
+                }.start();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     private void verifyCode(String code) {
@@ -113,43 +131,14 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
         //signInWithCredential(credential);
     }
 
-/*
-    private void signInWithCredential(PhoneAuthCredential credential) {
-        mAuth.signInWithCredential(credential)
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        switch (Utiles.isvarification) {
-                            case 0:
-                                Intent intent = new Intent(VerifyPhoneActivity.this, ChanegPasswordActivity.class);
-                                intent.putExtra("phone", phonenumber);
-                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                startActivity(intent);
-                                break;
-                            case 1:
-                                createUser();
-                                break;
-                            case 2:
-                                updateUser();
-                                break;
-                            case 3:
-                                loginUser();
-                                break;
-                            default:
-                                break;
-                        }
-                    } else {
-                        Toast.makeText(VerifyPhoneActivity.this, task.getException().getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                });
-    }
-*/
     private void loginUser() {
         custPrograssbar.prograssCreate(VerifyPhoneActivity.this);
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("mobile", phonenumber);
+            jsonObject.put("otp", binding.edOtp1.getText());
             JsonParser jsonParser = new JsonParser();
-            Call<JsonObject> call = APIClient.getInterface().getLogin((JsonObject) jsonParser.parse(jsonObject.toString()));
+            Call<JsonObject> call = APIClient.getInterface().verifyLogin((JsonObject) jsonParser.parse(jsonObject.toString()));
             GetResult getResult = new GetResult();
             getResult.setMyListener(this);
             getResult.callForLogin(call, "3");
@@ -163,7 +152,7 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
                 number,
                 60,
                 TimeUnit.SECONDS,
-                TaskExecutors.MAIN_THREAD,
+                this,
                 mCallBack
         );
     }
@@ -180,7 +169,7 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
         public void onVerificationCompleted(PhoneAuthCredential phoneAuthCredential) {
             String code = phoneAuthCredential.getSmsCode();
             if (code != null) {
-                edOtp1.setText(""+code);
+                binding.edOtp1.setText(""+code);
               /*  edOtp1.setText("" + code.substring(0, 1));
                 edOtp2.setText("" + code.substring(1, 2));
                 edOtp3.setText("" + code.substring(2, 3));
@@ -203,43 +192,6 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
         }
     };
 
-    @OnClick({R.id.btn_send, R.id.btn_reenter})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.btn_send:
-                if (validation()) {
-                    //verifyCode(edOtp1.getText().toString() + "" + edOtp2.getText().toString() + "" + edOtp3.getText().toString() + "" + edOtp4.getText().toString() + "" + edOtp5.getText().toString() + "" + edOtp6.getText().toString());
-                    loginUser();
-                }
-                break;
-            case R.id.btn_reenter:
-                btnReenter.setVisibility(View.GONE);
-                btnTimer.setVisibility(View.VISIBLE);
-
-                try {
-                    new CountDownTimer(60000, 1000) {
-                        @Override
-                        public void onTick(long millisUntilFinished) {
-                            long seconds = TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished);
-                            btnTimer.setText(seconds + " Secound Wait");
-                        }
-
-                        @Override
-                        public void onFinish() {
-                            btnReenter.setVisibility(View.VISIBLE);
-                            btnTimer.setVisibility(View.GONE);
-                        }
-                    }.start();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-               // sendVerificationCode(phonecode + phonenumber);
-                break;
-            default:
-                break;
-        }
-    }
-
     private void createUser() {
         custPrograssbar.prograssCreate(VerifyPhoneActivity.this);
         JSONObject jsonObject = new JSONObject();
@@ -249,7 +201,7 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
             jsonObject.put("mobile", user.getMobile());
             jsonObject.put("ccode", user.getCcode());
             jsonObject.put("password", "");
-            jsonObject.put("refercode", user.getRcode());
+//            jsonObject.put("refercode", user.getRcode());
             jsonObject.put("imei", Utiles.getIMEI(VerifyPhoneActivity.this));
             JsonParser jsonParser = new JsonParser();
             Call<JsonObject> call = APIClient.getInterface().getRegister((JsonObject) jsonParser.parse(jsonObject.toString()));
@@ -272,10 +224,10 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
             jsonObject.put("password", user.getPassword());
             jsonObject.put("imei", Utiles.getIMEI(VerifyPhoneActivity.this));
             JsonParser jsonParser = new JsonParser();
-            Call<JsonObject> call = APIClient.getInterface().updateProfile((JsonObject) jsonParser.parse(jsonObject.toString()));
+         /*   Call<JsonObject> call = APIClient.getInterface().updateProfile((JsonObject) jsonParser.parse(jsonObject.toString()));
             GetResult getResult = new GetResult();
             getResult.setMyListener(this);
-            getResult.callForLogin(call, "2");
+            getResult.callForLogin(call, "2");*/
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -286,59 +238,72 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
         try {
             Log.e("response", "--->" + result);
             custPrograssbar.closePrograssBar();
-            if (callNo.equalsIgnoreCase("1")) {
-                Utiles.isvarification = -1;
-                Gson gson = new Gson();
-                RestResponse response = gson.fromJson(result.toString(), RestResponse.class);
-                Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
-                if (response.getResult().equals("true")) {
-                    startActivity(new Intent(VerifyPhoneActivity.this, LoginActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                    finish();
-                }
-            } else if (callNo.equalsIgnoreCase("2")) {
-                Utiles.isvarification = -1;
-                Gson gson = new Gson();
-                LoginUser response = gson.fromJson(result.toString(), LoginUser.class);
-                Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
-                if (response.getResult().equals("true")) {
-                    sessionManager.setUserDetails( response.getUser());
-                    startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                    finish();
-                }
-            }
-            else if(callNo.equalsIgnoreCase("3")){
-                custPrograssbar.closePrograssBar();
-                Utiles.isvarification = -1;
-                Gson gson = new Gson();
-                LoginUser response = gson.fromJson(result.toString(), LoginUser.class);
-                if (response.getResult().equals("true")) {
+            Gson gson1 = new Gson();
+            RestResponse responsee = gson1.fromJson(result.toString(), RestResponse.class);
 
-                    if (edOtp1.getText().toString().equals(random)){
-                        Toast.makeText(this, "Otp Verified", Toast.LENGTH_SHORT).show();
-                        sessionManager.setUserDetails(response.getUser());
-                        sessionManager.setBooleanData(SessionManager.login,true);
-                        OneSignal.sendTag("userId", response.getUser().getId());
-                        startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class));
+            if (responsee.getResponseCode().equals("200")) {
+                if (callNo.equalsIgnoreCase("1")) {
+                    Utiles.isvarification = -1;
+                    Gson gson = new Gson();
+                    RestResponse response = gson.fromJson(result.toString(), RestResponse.class);
+                    Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
+                    if (response.getResult().equals("true")) {
+                        startActivity(new Intent(VerifyPhoneActivity.this, LoginActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                        finish();
+                    }
+                } else if (callNo.equalsIgnoreCase("2")) {
+                    Utiles.isvarification = -1;
+                    Gson gson = new Gson();
+                    LoginUser response = gson.fromJson(result.toString(), LoginUser.class);
+                    Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
+                    if (response.getResult().equals("true")) {
+                        sessionManager.setUserDetails( response.getUser());
+                        startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                        finish();
+                    }
+                }
+                else if(callNo.equalsIgnoreCase("3")){
+                    custPrograssbar.closePrograssBar();
+                    Utiles.isvarification = -1;
+                    Gson gson = new Gson();
+                    LoginUser response = gson.fromJson(result.toString(), LoginUser.class);
+                    if (response.getResult().equals("true")) {
+
+//                        if (binding.edOtp1.getText().toString().equals(random)){
+//                            Toast.makeText(this, "Otp Verified", Toast.LENGTH_SHORT).show();
+                            sessionManager.setUserDetails(response.getUser());
+                            sessionManager.setBooleanData(SessionManager.login,true);
+//                            OneSignal.sendTag("userId", response.getUser().getId());
+                            startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class));
+                            finish();
+
+                      /*  }else {
+                            Toast.makeText(this, "Enter Valid Otp", Toast.LENGTH_SHORT).show();
+                        }*/
+
+                        //Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
+
+                        // startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class));
+                        //finish();
+                    }
+                    else {
+                        startActivity(new Intent(VerifyPhoneActivity.this, SingActivity.class).
+                                putExtra("phone", phonenumber));
+                        finish();
+//                        Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
                         finish();
 
-                    }else {
-                        Toast.makeText(this, "Enter Valid Otp", Toast.LENGTH_SHORT).show();
                     }
-
-                    //Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
-
-                   // startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class));
-                    //finish();
                 }
-                else {
-                    startActivity(new Intent(VerifyPhoneActivity.this, SingActivity.class).
-                    putExtra("phone", phonenumber));
-                    finish();
-                    Toast.makeText(VerifyPhoneActivity.this, "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
-                    finish();
-
-                }
+            } else{
+                startActivity(new Intent(VerifyPhoneActivity.this, SingActivity.class).
+                        putExtra("phone", phonenumber));
+                finish();
+                Toast.makeText(this, responsee.getResponseMsg(), Toast.LENGTH_SHORT).show();
             }
+
+
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -346,8 +311,8 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
 
     public boolean validation() {
 
-        if (edOtp1.getText().toString().isEmpty()) {
-            edOtp1.setError("");
+        if (binding.edOtp1.getText().toString().isEmpty()) {
+            binding.edOtp1.setError("");
             return false;
         }
 
@@ -367,5 +332,59 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
         super.onRestart();
         startActivity(new Intent(VerifyPhoneActivity.this, LoginActivity.class).putExtra("phone", phonenumber));
         finish();
+    }
+
+    public void sendOtp(){
+        custPrograssbar.prograssCreate(VerifyPhoneActivity.this);
+
+        String phoneNumber = phonenumber;
+
+        OtpRequest requestBody = new OtpRequest(phoneNumber);
+
+        UserService userService = Retrofitinstance.getRetrofitInstance().create(UserService.class);
+        Call<OtpResponse> call = userService.sendOtp(requestBody);
+
+
+        call.enqueue(new Callback<OtpResponse>() {
+            @Override
+            public void onResponse(Call<OtpResponse> call, Response<OtpResponse> response) {
+                custPrograssbar.closePrograssBar();
+
+                if (response.isSuccessful() && response.body() != null) {
+
+                    OtpResponse otpResponse = response.body();
+                    String resCode = otpResponse.getResponseCode();
+                    String result = otpResponse.getResult();
+                    String msg = otpResponse.getResponseMsg();
+
+                    if (resCode.equals("200") && result.equals("true")){
+
+                        Toast.makeText(VerifyPhoneActivity.this, "" + msg, Toast.LENGTH_LONG).show();
+                        // Assuming you extract the actual OTP code and store it in a variable called 'actualOtp'
+                        String actualOtp = "766848"; // Placeholder: Implement parsing here!
+
+                      /*  startActivity(new Intent(VerifyPhoneActivity.this, VerifyPhoneActivity.class)
+                                .putExtra("phone", phoneNumber)
+                                .putExtra("code", "+91")
+                                .putExtra("OtpCode", msg)
+                        );
+                        finish();*/
+
+                    } else {
+                        Toast.makeText(VerifyPhoneActivity.this, "OTP Request Failed: " + msg, Toast.LENGTH_LONG).show();
+                    }
+
+                } else {
+                    Toast.makeText(VerifyPhoneActivity.this, "Server Error: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<OtpResponse> call, Throwable t) {
+                custPrograssbar.closePrograssBar();
+                // Handle network errors (no internet, timeout, etc.)
+                Toast.makeText(VerifyPhoneActivity.this, "Network Error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

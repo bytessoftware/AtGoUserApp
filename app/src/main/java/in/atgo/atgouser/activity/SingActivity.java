@@ -16,6 +16,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivitySelectAreaBinding;
+import in.atgo.atgouser.databinding.ActivitySignBinding;
 import in.atgo.atgouser.model.CCode;
 import in.atgo.atgouser.model.Contry;
 import in.atgo.atgouser.model.LoginUser;
@@ -36,42 +38,29 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import in.atgo.atgouser.utils.Utiles;
 import retrofit2.Call;
 
 public class SingActivity extends AppCompatActivity implements GetResult.MyListener {
     CustPrograssbar custPrograssbar;
     SessionManager sessionManager;
-    @BindView(R.id.ed_username)
-    EditText edUsername;
-    @BindView(R.id.ed_email)
-    EditText edEmail;
-    @BindView(R.id.ed_alternatmob)
-    EditText edAlternatmob;
-    @BindView(R.id.ed_password)
-    EditText edPassword;
-    @BindView(R.id.ed_refercode)
-    EditText edRefercode;
-    @BindView(R.id.spinner)
-    Spinner spinner;
     List<CCode> cCodes = new ArrayList<>();
     String codeSelect;
     String phonenumber;
 
+    ActivitySignBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_sign);
-        ButterKnife.bind(this);
+        binding = ActivitySignBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(SingActivity.this);
         custPrograssbar = new CustPrograssbar();
         phonenumber = getIntent().getStringExtra("phone");
-        edAlternatmob.setText(phonenumber);
+        binding.edAlternatmob.setText(phonenumber);
         getCode();
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 codeSelect = cCodes.get(position).getCcode();
@@ -80,6 +69,17 @@ public class SingActivity extends AppCompatActivity implements GetResult.MyListe
             public void onNothingSelected(AdapterView<?> parent) {
 
             }
+        });
+
+        binding.btnSign.setOnClickListener(v -> {
+            if (validation()) {
+                isRegister();
+            }
+        });
+
+        binding.btnLogin.setOnClickListener(v -> {
+            startActivity(new Intent(SingActivity.this, LoginActivity.class));
+            finish();
         });
     }
 
@@ -120,16 +120,16 @@ public class SingActivity extends AppCompatActivity implements GetResult.MyListe
                     Toast.makeText(SingActivity.this, "Mobile Number Already Registered", Toast.LENGTH_LONG).show();
                 } else {
                     User user = new User();
-                    user.setEmail(edEmail.getText().toString());
-                    user.setMobile(edAlternatmob.getText().toString());
-                    user.setName(edUsername.getText().toString());
-                    user.setPassword("");
+                    user.setEmail(binding.edEmail.getText().toString());
+                    user.setMobile(binding.edAlternatmob.getText().toString());
+                    user.setName(binding.edUsername.getText().toString());
+                    user.setPassword(binding.edPassword.getText().toString());
                     user.setCcode(codeSelect);
-                    user.setRcode(edRefercode.getText().toString());
+//                    user.setRcode(binding.edRefercode.getText().toString());
                     sessionManager.setUserDetails(user);
                     isvarification =1;
                     createUser(user);
-                   // startActivity(new Intent(SingActivity.this, VerifyPhoneActivity.class).putExtra("code", codeSelect).putExtra("phone", edAlternatmob.getText().toString()));
+                    startActivity(new Intent(SingActivity.this, VerifyPhoneActivity.class).putExtra("code", codeSelect).putExtra("phone", phonenumber));
 
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
@@ -144,7 +144,7 @@ public class SingActivity extends AppCompatActivity implements GetResult.MyListe
                 }
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, R.layout.spinnercode_layout, arealist);
                 dataAdapter.setDropDownViewResource(R.layout.spinnercode_layout);
-                spinner.setAdapter(dataAdapter);
+                binding.spinner.setAdapter(dataAdapter);
 
             }
             Log.e("response", "--->" + result);
@@ -200,8 +200,8 @@ public class SingActivity extends AppCompatActivity implements GetResult.MyListe
             jsonObject.put("email", user.getEmail());
             jsonObject.put("mobile", user.getMobile());
             jsonObject.put("ccode", user.getCcode());
-            jsonObject.put("password", "");
-            jsonObject.put("refercode", user.getRcode());
+            jsonObject.put("password", user.getPassword());
+//            jsonObject.put("refercode", user.getRcode());
             jsonObject.put("imei", Utiles.getIMEI(SingActivity.this));
             JsonParser jsonParser = new JsonParser();
             Call<JsonObject> call = APIClient.getInterface().getRegister((JsonObject) jsonParser.parse(jsonObject.toString()));
@@ -213,33 +213,17 @@ public class SingActivity extends AppCompatActivity implements GetResult.MyListe
         }
     }
 
-    @OnClick({R.id.btn_sign, R.id.btn_login})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.btn_sign:
-                if (validation()) {
-                    isRegister();
-                }
-                break;
-            case R.id.btn_login:
-                startActivity(new Intent(SingActivity.this, LoginActivity.class));
-                finish();
-                break;
-            default:
-                break;
-        }
-    }
     public boolean validation() {
-        if (edUsername.getText().toString().isEmpty()) {
-            edUsername.setError("Enter Name");
+        if (binding.edUsername.getText().toString().isEmpty()) {
+            binding.edUsername.setError("Enter Name");
             return false;
         }
 //        if (edEmail.getText().toString().isEmpty()) {
 //            edEmail.setError("Enter Valid Email");
 //            return false;
 //        }
-        if (edAlternatmob.getText().toString().isEmpty()) {
-            edAlternatmob.setError("Enter Valid Mobile No");
+        if (binding.edAlternatmob.getText().toString().isEmpty()) {
+            binding.edAlternatmob.setError("Enter Valid Mobile No");
             return false;
         }
      /*   if (edPassword.getText().toString().isEmpty()) {

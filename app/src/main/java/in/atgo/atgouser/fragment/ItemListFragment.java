@@ -29,6 +29,8 @@ import in.atgo.atgouser.adepter.SubCategoryAdapter;
 import in.atgo.atgouser.adepter.SubCategoryAdp;
 import in.atgo.atgouser.database.DatabaseHelper;
 import in.atgo.atgouser.database.MyCart;
+import in.atgo.atgouser.databinding.FragmentAddressBinding;
+import in.atgo.atgouser.databinding.FragmentItemListBinding;
 import in.atgo.atgouser.model.Product;
 import in.atgo.atgouser.model.ProductItem;
 import in.atgo.atgouser.model.SubCategory;
@@ -50,31 +52,13 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class ItemListFragment extends Fragment implements GetResult.MyListener {
-    @BindView(R.id.lvlbacket)
-    LinearLayout lvlbacket;
-    @BindView(R.id.txt_item)
-    TextView txtItem;
-    @BindView(R.id.txt_notfound)
-    TextView txtNotfound;
-    @BindView(R.id.lvl_notfound)
-    LinearLayout lvlNotfound;
-    @BindView(R.id.txt_price)
-    TextView txtPrice;
-    @BindView(R.id.my_recycler_view)
-    RecyclerView myRecyclerView;
 
-    @BindView(R.id.subCatRv)
-    RecyclerView subcatRecyclerView;
-    Unbinder unbinder;
+    FragmentItemListBinding binding;
     ItemAdp itemAdp;
     List<ProductItem> productDataList;
 
@@ -103,8 +87,8 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_item_list, container, false);
-        unbinder = ButterKnife.bind(this, view);
+        binding = FragmentItemListBinding.inflate(inflater, container, false);
+
         HomeActivity.getInstance().setFrameMargin(60);
         Bundle b = getArguments();
         databaseHelper = new DatabaseHelper(getActivity());
@@ -112,12 +96,12 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
         sessionManager = new SessionManager(getActivity());
         cid = b.getInt("cid");
         scid = b.getInt("scid");
-        myRecyclerView.setHasFixedSize(true);
+        binding.myRecyclerView.setHasFixedSize(true);
         productDataList = new ArrayList<>();
         gridLayoutManager = new StaggeredGridLayoutManager(1, 1);
-        myRecyclerView.setLayoutManager(gridLayoutManager);
+        binding.myRecyclerView.setLayoutManager(gridLayoutManager);
         itemAdp = new ItemAdp(getActivity(), productDataList);
-        myRecyclerView.setAdapter(itemAdp);
+        binding.myRecyclerView.setAdapter(itemAdp);
         if (cid == 0) {
             String keyword = b.getString("search");
             if (keyword.trim().length() != 0) {
@@ -130,16 +114,21 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
         }
         Cursor res = databaseHelper.getAllData();
         if (res.getCount() == 0) {
-            lvlbacket.setVisibility(View.GONE);
+            binding.lvlbacket.setVisibility(View.GONE);
         } else {
-            lvlbacket.setVisibility(View.VISIBLE);
+            binding.lvlbacket.setVisibility(View.VISIBLE);
             updateItem();
         }
         LocalBroadcastManager.getInstance(getActivity()).registerReceiver(mMessageReceiver,
                 new IntentFilter("custom-message"));
 
+        binding.txtGocart.setOnClickListener(v -> {
+            CardFragment fragment = new CardFragment();
+            HomeActivity.getInstance().callFragment(fragment);
+        });
+
         getSubCategory();
-        return view;
+        return binding.getRoot();
     }
 
     public BroadcastReceiver mMessageReceiver = new BroadcastReceiver() {
@@ -159,9 +148,9 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
         try {
             Cursor res = databaseHelper.getAllData();
             if (res.getCount() == 0) {
-                lvlbacket.setVisibility(View.GONE);
+                binding.lvlbacket.setVisibility(View.GONE);
             } else {
-                lvlbacket.setVisibility(View.VISIBLE);
+                binding.lvlbacket.setVisibility(View.VISIBLE);
 
                 double totalRs = 0;
                 double ress = 0;
@@ -178,8 +167,8 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
                     totalRs = totalRs + temp;
                 }
 
-                txtItem.setText(totalItem + " Items");
-                txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + new DecimalFormat("##.##").format(totalRs));
+                binding.txtItem.setText(totalItem + " Items");
+                binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + new DecimalFormat("##.##").format(totalRs));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -190,7 +179,7 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
+        binding = null;
     }
 
     private void getSubCategory()  {
@@ -224,10 +213,10 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
                             SubcatItem subcatItem=new Gson().fromJson(jsonArray.getString(i),SubcatItem.class);
                             scList.add(subcatItem);
                         }
-                        subcatRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+                        binding.subCatRv.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
 
                         subCategoryAdapter = new SubCategoryAdapter(getActivity(), scList);
-                        subcatRecyclerView.setAdapter(subCategoryAdapter);
+                        binding.subCatRv.setAdapter(subCategoryAdapter);
                     }
                     else {
                         Toast.makeText(getActivity(), "Something Went Wrong", Toast.LENGTH_SHORT).show();
@@ -296,12 +285,12 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
             if (product.getResult().equals("true")) {
                 //productDataList.clear();
                 productDataList.addAll(product.getData());
-                lvlNotfound.setVisibility(View.GONE);
+                binding.lvlNotfound.setVisibility(View.GONE);
 
             } else {
-                lvlbacket.setVisibility(View.GONE);
-                lvlNotfound.setVisibility(View.VISIBLE);
-                txtNotfound.setText("" + product.getResponseMsg());
+                binding.lvlbacket.setVisibility(View.GONE);
+                binding.lvlNotfound.setVisibility(View.VISIBLE);
+                binding.txtNotfound.setText("" + product.getResponseMsg());
             }
             itemAdp.notifyDataSetChanged();
         } catch (JSONException e) {
@@ -328,11 +317,5 @@ public class ItemListFragment extends Fragment implements GetResult.MyListener {
         } else if (itemAdp != null) {
             itemAdp.notifyDataSetChanged();
         }
-    }
-
-    @OnClick(R.id.txt_gocart)
-    public void onViewClicked() {
-        CardFragment fragment = new CardFragment();
-        HomeActivity.getInstance().callFragment(fragment);
     }
 }

@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -17,6 +18,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -30,6 +34,8 @@ import in.atgo.atgouser.adepter.ReletedItemAdp;
 import in.atgo.atgouser.adepter.SpinnerAdapter;
 import in.atgo.atgouser.database.DatabaseHelper;
 import in.atgo.atgouser.database.MyCart;
+import in.atgo.atgouser.databinding.ActivityInfoBinding;
+import in.atgo.atgouser.databinding.ActivityItemDetailsBinding;
 import in.atgo.atgouser.fragment.ItemListFragment;
 import in.atgo.atgouser.model.Price;
 import in.atgo.atgouser.model.ProductItem;
@@ -51,48 +57,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class ItemDetailsActivity extends AppCompatActivity implements GetResult.MyListener, ReletedItemAdp.ItemClickListener {
     ProductItem productItem;
-    @BindView(R.id.img_back)
-    ImageView imgBack;
-    @BindView(R.id.img_cart)
-    ImageView imgCart;
-    @BindView(R.id.txt_tcount)
-    TextView txtTcount;
-    @BindView(R.id.lvl_cart)
-    RelativeLayout lvlCart;
-    @BindView(R.id.txt_title)
-    TextView txtTitle;
-    @BindView(R.id.txt_desc)
-    TextView txtDesc;
-    @BindView(R.id.lvl_pricelist)
-    LinearLayout lvlPricelist;
-    @BindView(R.id.btn_addtocart)
-    TextView btnAddtocart;
     ArrayList<Price> priceslist;
     DatabaseHelper databaseHelper;
     SessionManager sessionManager;
-    @BindView(R.id.spinner)
-    Spinner spinner;
-    @BindView(R.id.txt_price)
-    TextView txtPrice;
-    @BindView(R.id.txt_item_offer)
-    TextView txtItemOffer;
-    @BindView(R.id.txt_seler)
-    TextView txtSeler;
-    @BindView(R.id.txtSpinner1)
-    TextView txtSpinner;
-    @BindView(R.id.viewPager)
-    ViewPager viewPager;
-    @BindView(R.id.tabview)
-    TabLayout tabview;
-    @BindView(R.id.recycler_releted)
-    RecyclerView recyclerReleted;
     CustPrograssbar custPrograssbar;
     public static ItemDetailsActivity itemDetailsActivity = null;
 
@@ -100,6 +71,7 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
         return itemDetailsActivity;
     }
 
+    ActivityItemDetailsBinding binding;
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -110,19 +82,33 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_item_details);
-        ButterKnife.bind(this);
+
+        binding = ActivityItemDetailsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         itemDetailsActivity = this;
         LinearLayoutManager mLayoutManager1 = new LinearLayoutManager(ItemDetailsActivity.this);
         mLayoutManager1.setOrientation(LinearLayoutManager.HORIZONTAL);
-        recyclerReleted.setLayoutManager(mLayoutManager1);
+        binding.recyclerReleted.setLayoutManager(mLayoutManager1);
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(this);
         databaseHelper = new DatabaseHelper(ItemDetailsActivity.this);
         productItem = (ProductItem) getIntent().getParcelableExtra("MyClass");
         priceslist = getIntent().getParcelableArrayListExtra("MyList");
-        recyclerReleted.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerReleted.setItemAnimator(new DefaultItemAnimator());
 
+
+        binding.imgBack.setOnClickListener(v -> {
+            finish();
+        });
+
+        binding.lvlCart.setOnClickListener(v -> {
+            fragment();
+        });
+
+        binding.btnAddtocart.setOnClickListener(v -> {
+            finish();
+        });
 
         onSetdata();
     }
@@ -131,9 +117,9 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
     private void onSetdata() {
 
         if (productItem != null) {
-            txtTitle.setText("" + productItem.getProductName());
-            txtDesc.setText("" + productItem.getShortDesc());
-            txtSeler.setText("" + productItem.getSellerName());
+            binding.txtTitle.setText("" + productItem.getProductName());
+            binding.txtDesc.setText("" + productItem.getShortDesc());
+            binding.txtSeler.setText("" + productItem.getSellerName());
           /*  List<String> arrayList = new ArrayList<>();
             for (int i = 0; i < priceslist.size(); i++) {
                 arrayList.add(priceslist.get(i).getProductType());
@@ -149,29 +135,29 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
 
             SpinnerAdapter dataAdapter = new SpinnerAdapter(this, arrayList);
             dataAdapter.setDropDownViewResource(R.layout.item_spinner);
-            spinner.setAdapter(dataAdapter);
-            spinner.setPrompt(productItem.getProductName());
+            binding.spinner.setAdapter(dataAdapter);
+            binding.spinner.setPrompt(productItem.getProductName());
             updateItem();
         }
 
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 LinearLayout price=view.findViewById(R.id.llspinner);
                 price.setVisibility(View.GONE);
-                txtSpinner.setText(priceslist.get(position).getProductType());
+                binding.txtSpinner1.setText(priceslist.get(position).getProductType());
                 if (productItem.getmDiscount() > 0) {
                     double res = (Double.parseDouble(priceslist.get(position).getProductPrice()) / 100.0f) * productItem.getmDiscount();
                     res = Double.parseDouble(priceslist.get(position).getProductPrice()) - res;
-                    txtItemOffer.setText(sessionManager.getStringData(SessionManager.currncy) + priceslist.get(position).getProductPrice());
-                    txtItemOffer.setPaintFlags(txtItemOffer.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-                    txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + res);
-                    txtItemOffer.setText(sessionManager.getStringData(SessionManager.currncy) + priceslist.get(position).getProductPrice());
+                    binding.txtItemOffer.setText(sessionManager.getStringData(SessionManager.currncy) + priceslist.get(position).getProductPrice());
+                    binding.txtItemOffer.setPaintFlags(binding.txtItemOffer.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                    binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + res);
+                    binding.txtItemOffer.setText(sessionManager.getStringData(SessionManager.currncy) + priceslist.get(position).getProductPrice());
                 } else {
-                    txtItemOffer.setVisibility(View.GONE);
-                    txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + priceslist.get(position).getProductPrice());
+                    binding.txtItemOffer.setVisibility(View.GONE);
+                    binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + priceslist.get(position).getProductPrice());
                 }
-                setJoinPlayrList(lvlPricelist, productItem, priceslist.get(position));
+                setJoinPlayrList(binding.lvlPricelist, productItem, priceslist.get(position));
             }
 
             @Override
@@ -183,23 +169,23 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
         myList.add(productItem.getProductImage());
         if (productItem.getProductRelatedImage() != null && productItem.getProductRelatedImage().length() != 0) {
             myList.addAll(Arrays.asList(productItem.getProductRelatedImage().split(",")));
-            tabview.setupWithViewPager(viewPager, true);
+            binding.tabview.setupWithViewPager(binding.viewPager, true);
         }
         MyCustomPagerAdapter myCustomPagerAdapter = new MyCustomPagerAdapter(this, myList);
-        viewPager.setAdapter(myCustomPagerAdapter);
+        binding.viewPager.setAdapter(myCustomPagerAdapter);
         reletedProduct();
     }
 
     public void updateItem() {
         Cursor res = databaseHelper.getAllData();
         if (res.getCount() == 0) {
-            txtTcount.setText("0");
+            binding.txtTcount.setText("0");
         } else {
-            txtTcount.setText("" + res.getCount());
+            binding.txtTcount.setText("" + res.getCount());
         }
     }
 
-    @OnClick({R.id.img_back, R.id.lvl_cart, R.id.btn_addtocart})
+  /*  @OnClick({R.id.img_back, R.id.lvl_cart, R.id.btn_addtocart})
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.img_back:
@@ -214,7 +200,7 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
             default:
                 break;
         }
-    }
+    }*/
 
     private void setJoinPlayrList(LinearLayout lnrView, ProductItem datum, Price price) {
 
@@ -318,7 +304,7 @@ public class ItemDetailsActivity extends AppCompatActivity implements GetResult.
                 if (reletedProduct.getResult().equalsIgnoreCase("true")) {
                   //  ItemAdp1 reletedItemAdp = new ItemAdp1(ItemDetailsActivity.this, reletedProduct.getData());
                     ItemAdp2 reletedItemAdp = new ItemAdp2(ItemDetailsActivity.this, reletedProduct.getData());
-                    recyclerReleted.setAdapter(reletedItemAdp);
+                    binding.recyclerReleted.setAdapter(reletedItemAdp);
 
                   /*  ReletedItemAdp reletedItemAdp = new ReletedItemAdp(ItemDetailsActivity.this, reletedProduct.getData(), this);
                     recyclerReleted.setAdapter(reletedItemAdp);*/

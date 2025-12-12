@@ -18,17 +18,16 @@ import in.atgo.atgouser.activity.HomeActivity;
 import in.atgo.atgouser.activity.ItemDetailsActivity;
 import in.atgo.atgouser.adepter.ItemAdp1;
 import in.atgo.atgouser.adepter.ReletedItemAllAdp;
+import in.atgo.atgouser.databinding.FragmentCategoryBinding;
+import in.atgo.atgouser.databinding.FragmentSubcategoryBinding;
 import in.atgo.atgouser.model.ProductItem;
 import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.utils.SessionManager;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 
 public class PopularFragment extends Fragment implements ReletedItemAllAdp.ItemClickListener {
-    @BindView(R.id.recycler_view)
-    RecyclerView reyCategory;
 
+    FragmentCategoryBinding binding;
     SessionManager sessionManager;
     User userData;
   //  ReletedItemAllAdp itemAdp;
@@ -44,16 +43,16 @@ public class PopularFragment extends Fragment implements ReletedItemAllAdp.ItemC
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_category, container, false);
-        ButterKnife.bind(this, view);
+        binding = FragmentCategoryBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         sessionManager = new SessionManager(getActivity());
         userData = sessionManager.getUserDetails();
         HomeActivity.getInstance().setFrameMargin(0);
-        reyCategory.setHasFixedSize(true);
-        reyCategory.setLayoutManager(new GridLayoutManager(getActivity(), 2));
+        binding.recyclerView.setHasFixedSize(true);
+        binding.recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 2));
         itemAdp = new ItemAdp1(getActivity(), productItems);
-        reyCategory.setAdapter(itemAdp);
+        binding.recyclerView.setAdapter(itemAdp);
         return view;
     }
     @Override

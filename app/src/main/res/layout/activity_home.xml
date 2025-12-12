@@ -8,7 +8,7 @@
     tools:openDrawer="start">
 
     <include
-
+        android:id="@+id/appBarHome"
         layout="@layout/app_bar_home"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
@@ -37,7 +37,9 @@
                     android:background="@drawable/rounded_greenhome">
 
 
-                    <include layout="@layout/nav_header_home" />
+                    <include
+                        android:id="@+id/nav_header"
+                        layout="@layout/nav_header_home" />
 
                     <ImageView
                         android:id="@+id/img_close"

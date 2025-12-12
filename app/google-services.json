@@ -1,44 +1,26 @@
 {
   "project_info": {
-    "project_number": "99338517551",
-    "project_id": "atgo-users",
-    "storage_bucket": "atgo-users.appspot.com"
+    "project_number": "350053459836",
+    "project_id": "atgo-7d524",
+    "storage_bucket": "atgo-7d524.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:99338517551:android:cd5e8affb5c49f6d8a1ada",
+        "mobilesdk_app_id": "1:350053459836:android:97197cb4a918d83ba2a6f9",
         "android_client_info": {
           "package_name": "in.atgo.atgouser"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "99338517551-mmr28mb7phkm8j3cikqmqje6rhb5icnj.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "in.atgo.atgouser",
-            "certificate_hash": "b0203864b17d64c40e6e0f47ea3cb4de9df80a7d"
-          }
-        },
-        {
-          "client_id": "99338517551-4nvv5p5uhsoag2do42l46c99ho2551gm.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyC4agtvh3SBynMn-izYJJJiVwvwnYuRW1E"
+          "current_key": "AIzaSyByFYR6MNLlbUdRsIb6PO0rTo25K7jzYp8"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "99338517551-4nvv5p5uhsoag2do42l46c99ho2551gm.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

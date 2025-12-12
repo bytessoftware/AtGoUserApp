@@ -12,6 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityPrivecypolicyBinding;
+import in.atgo.atgouser.databinding.ActivityRatesBinding;
 import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.retrofit.GetResult;
@@ -23,26 +25,16 @@ import com.google.gson.JsonParser;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class RatesActivity extends BaseActivity implements GetResult.MyListener {
 
-    @BindView(R.id.ed_feedback)
-    EditText edFeedback;
     User user;
     SessionManager sessionManager;
     CustPrograssbar custPrograssbar;
-    @BindView(R.id.lvl_vgood)
-    LinearLayout lvlVgood;
-    @BindView(R.id.lvl_good)
-    LinearLayout lvlGood;
-    @BindView(R.id.lvl_notgood)
-    LinearLayout lvlNotgood;
     String id;
 
+    ActivityRatesBinding binding;
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
@@ -55,26 +47,48 @@ public class RatesActivity extends BaseActivity implements GetResult.MyListener 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_rates);
-        ButterKnife.bind(this);
+        binding = ActivityRatesBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         sessionManager = new SessionManager(RatesActivity.this);
         user = sessionManager.getUserDetails();
         custPrograssbar = new CustPrograssbar();
         Intent intent = getIntent();
         id = intent.getStringExtra("oid");
+
+        binding.imgVgood.setOnClickListener(v -> {
+            selectRate = 1;
+            imgClick(1);
+        });
+
+        binding.imgGood.setOnClickListener(v -> {
+            selectRate = 2;
+            imgClick(2);
+        });
+
+        binding.imgNotgood.setOnClickListener(v -> {
+            selectRate = 3;
+            imgClick(3);
+        });
+
+        binding.btnSubmit.setOnClickListener(v -> {
+            if (validation()) {
+                userFeedBack();
+            }
+        });
     }
 
     private void userFeedBack() {
         custPrograssbar.prograssCreate(RatesActivity.this);
         JSONObject jsonObject = new JSONObject();
         try {
-            if (edFeedback.getText().toString().isEmpty()) {
+            if (binding.edFeedback.getText().toString().isEmpty()) {
                 jsonObject.put("msg","NA");
 
             }
             else{
-                jsonObject.put("msg", edFeedback.getText().toString());
+                jsonObject.put("msg", binding.edFeedback.getText().toString());
 
             }
             jsonObject.put("rate", String.valueOf(selectRate));
@@ -100,7 +114,7 @@ public class RatesActivity extends BaseActivity implements GetResult.MyListener 
                 JSONObject object = new JSONObject(result.toString());
                 Toast.makeText(RatesActivity.this, "" + object.getString("ResponseMsg"), Toast.LENGTH_SHORT).show();
                 if (object.getString("Result").equals("true")) {
-                    edFeedback.setText("");
+                    binding.edFeedback.setText("");
                     isrates = true;
                     finish();
                 }
@@ -124,7 +138,7 @@ public class RatesActivity extends BaseActivity implements GetResult.MyListener 
 
     int selectRate = 0;
 
-    @OnClick({R.id.img_vgood, R.id.img_good, R.id.img_notgood, R.id.btn_submit})
+  /*  @OnClick({R.id.img_vgood, R.id.img_good, R.id.img_notgood, R.id.btn_submit})
     public void onViewClicked(View view) {
         switch (view.getId()) {
             case R.id.img_vgood:
@@ -147,24 +161,24 @@ public class RatesActivity extends BaseActivity implements GetResult.MyListener 
             default:
                 break;
         }
-    }
+    }*/
 
     public void imgClick(int item) {
         switch (item) {
             case 1:
-                lvlGood.setBackgroundResource(R.drawable.rounded_search);
-                lvlVgood.setBackgroundResource(R.drawable.rounded_search1);
-                lvlNotgood.setBackgroundResource(R.drawable.rounded_search);
+                binding.lvlGood.setBackgroundResource(R.drawable.rounded_search);
+                binding.lvlVgood.setBackgroundResource(R.drawable.rounded_search1);
+                binding.lvlNotgood.setBackgroundResource(R.drawable.rounded_search);
                 break;
             case 2:
-                lvlGood.setBackgroundResource(R.drawable.rounded_search1);
-                lvlVgood.setBackgroundResource(R.drawable.rounded_search);
-                lvlNotgood.setBackgroundResource(R.drawable.rounded_search);
+                binding.lvlGood.setBackgroundResource(R.drawable.rounded_search1);
+                binding.lvlVgood.setBackgroundResource(R.drawable.rounded_search);
+                binding.lvlNotgood.setBackgroundResource(R.drawable.rounded_search);
                 break;
             case 3:
-                lvlGood.setBackgroundResource(R.drawable.rounded_search);
-                lvlVgood.setBackgroundResource(R.drawable.rounded_search);
-                lvlNotgood.setBackgroundResource(R.drawable.rounded_search1);
+                binding.lvlGood.setBackgroundResource(R.drawable.rounded_search);
+                binding.lvlVgood.setBackgroundResource(R.drawable.rounded_search);
+                binding.lvlNotgood.setBackgroundResource(R.drawable.rounded_search1);
                 break;
             default:
                 break;

@@ -19,14 +19,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ItemCouponBinding;
 import in.atgo.atgouser.model.Couponlist;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.utils.SessionManager;
 
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import de.hdodenhof.circleimageview.CircleImageView;
 
 public class CouponAdp extends RecyclerView.Adapter<CouponAdp.MyViewHolder> {
@@ -42,22 +41,10 @@ public class CouponAdp extends RecyclerView.Adapter<CouponAdp.MyViewHolder> {
     }
 
     public class MyViewHolder extends RecyclerView.ViewHolder {
-        @BindView(R.id.txt_coupon)
-        TextView txtCoupon;
-        @BindView(R.id.txt_apply)
-        TextView txtApply;
-        @BindView(R.id.txt_titel)
-        TextView txtTitel;
-        @BindView(R.id.txt_desc)
-        TextView txtDesc;
-        @BindView(R.id.img_code)
-        CircleImageView imgCode;
-
-        public MyViewHolder(View view) {
-            super(view);
-            ButterKnife.bind(this, view);
-
-
+        ItemCouponBinding binding;
+        public MyViewHolder(ItemCouponBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 
@@ -71,35 +58,38 @@ public class CouponAdp extends RecyclerView.Adapter<CouponAdp.MyViewHolder> {
 
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View itemView = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_coupon, parent, false);
-        return new MyViewHolder(itemView);
+        ItemCouponBinding binding = ItemCouponBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new MyViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(final MyViewHolder holder, int position) {
 
         Couponlist coupon = couponlists.get(position);
-        Glide.with(mContext).load(APIClient.baseUrl + "/" + coupon.getCImg()).thumbnail(Glide.with(mContext).load(R.drawable.ezgifresize)).into(holder.imgCode);
+        Glide.with(mContext).load(APIClient.baseUrl + "/" + coupon.getCImg()).thumbnail(Glide.with(mContext).load(R.drawable.ezgifresize)).into(holder.binding.imgCode);
 
         if (amount < coupon.getMinAmt()) {
-            holder.txtApply.setTextColor(mContext.getResources().getColor(R.color.colorGrey1));
-            holder.txtApply.setEnabled(false);
+            holder.binding.txtApply.setTextColor(mContext.getResources().getColor(R.color.colorGrey1));
+            holder.binding.txtApply.setEnabled(false);
         } else {
-            holder.txtApply.setEnabled(true);
-            holder.txtApply.setTextColor(mContext.getResources().getColor(R.color.colorWhite));
+            holder.binding.txtApply.setEnabled(true);
+            holder.binding.txtApply.setTextColor(mContext.getResources().getColor(R.color.colorWhite));
 
         }
-        holder.txtApply.setText(sessionManager.getStringData(SessionManager.curruncy)+" "+coupon.getCValue());
-        holder.txtCoupon.setText("" + coupon.getCouponCode());
-        holder.txtTitel.setText("" + coupon.getCouponTitle());
+        holder.binding.txtApply.setText(sessionManager.getStringData(SessionManager.curruncy)+" "+coupon.getCValue());
+        holder.binding.txtCoupon.setText("" + coupon.getCouponCode());
+        holder.binding.txtTitel.setText("" + coupon.getCouponTitle());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            holder.txtDesc.setText(Html.fromHtml(coupon.getCDesc(), Html.FROM_HTML_MODE_COMPACT));
+            holder.binding.txtDesc.setText(Html.fromHtml(coupon.getCDesc(), Html.FROM_HTML_MODE_COMPACT));
         } else {
-            holder.txtDesc.setText(Html.fromHtml(coupon.getCDesc()));
+            holder.binding.txtDesc.setText(Html.fromHtml(coupon.getCDesc()));
         }
-        makeTextViewResizable(holder.txtDesc, 3, "See More", true);
-        holder.txtApply.setOnClickListener(new View.OnClickListener() {
+        makeTextViewResizable(holder.binding.txtDesc, 3, "See More", true);
+        holder.binding.txtApply.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 listener.onClickItem(v, coupon);

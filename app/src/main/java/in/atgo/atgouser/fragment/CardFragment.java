@@ -28,6 +28,8 @@ import in.atgo.atgouser.activity.HomeActivity;
 import in.atgo.atgouser.activity.LoginActivity;
 import in.atgo.atgouser.database.DatabaseHelper;
 import in.atgo.atgouser.database.MyCart;
+import in.atgo.atgouser.databinding.CustomeMycardBinding;
+import in.atgo.atgouser.databinding.FragmentCardBinding;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.utils.SessionManager;
 
@@ -35,28 +37,14 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
-
 
 public class CardFragment extends Fragment {
-    @BindView(R.id.txt_notfound)
-    TextView txtNotfound;
-    @BindView(R.id.lvl_notfound)
-    LinearLayout lvlNotfound;
-    @BindView(R.id.my_recycler_view)
-    RecyclerView recyclerView;
-    Unbinder unbinder;
+
+    private FragmentCardBinding binding;
+
     DatabaseHelper databaseHelper;
     List<MyCart> myCarts;
-    @BindView(R.id.txt_item)
-    TextView txtItem;
-    @BindView(R.id.totleAmount)
-    TextView totleAmount;
-    @BindView(R.id.lvlbacket)
-    LinearLayout lvlBacket;
+
     StaggeredGridLayoutManager gridLayoutManager;
 
     SessionManager sessionManager;
@@ -69,20 +57,21 @@ public class CardFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_card, container, false);
-        unbinder = ButterKnife.bind(this, view);
+        binding = FragmentCardBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         databaseHelper = new DatabaseHelper(getActivity());
         sessionManager = new SessionManager(getActivity());
         HomeActivity.getInstance().serchviewShow();
         myCarts = new ArrayList<>();
 
         gridLayoutManager = new StaggeredGridLayoutManager(1, 1);
-        recyclerView.setLayoutManager(gridLayoutManager);
+        binding.myRecyclerView.setLayoutManager(gridLayoutManager);
         Cursor res = databaseHelper.getAllData();
         if (res.getCount() == 0) {
-            lvlNotfound.setVisibility(View.VISIBLE);
-            txtNotfound.setText("Cart Empty");
-            lvlBacket.setVisibility(View.GONE);
+            binding.lvlNotfound.setVisibility(View.VISIBLE);
+            binding.txtNotfound.setText("Cart Empty");
+            binding.lvlbacket.setVisibility(View.GONE);
 
         }
         while (res.moveToNext()) {
@@ -100,8 +89,10 @@ public class CardFragment extends Fragment {
         }
 
         ItemAdp itemAdp = new ItemAdp(getActivity(), myCarts);
-        recyclerView.setAdapter(itemAdp);
+        binding.myRecyclerView.setAdapter(itemAdp);
         updateItem();
+        binding.txtCountinue.setOnClickListener(v -> onContinueClicked());
+
         return view;
     }
 
@@ -130,19 +121,23 @@ public class CardFragment extends Fragment {
 
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            View view = mInflater.inflate(R.layout.custome_mycard, parent, false);
-            return new ViewHolder(view);
+            LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+            CustomeMycardBinding binding = CustomeMycardBinding.inflate(inflater, parent, false);
+            return new ViewHolder(binding);
         }
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int i) {
             MyCart cart = mData.get(i);
-            Glide.with(getActivity()).load(APIClient.baseUrl + "/" + cart.getImage()).thumbnail(Glide.with(getActivity()).load(R.drawable.lodingimage)).into(holder.imgIcon);
+            Glide.with(holder.itemView.getContext())
+                    .load(APIClient.baseUrl + "/" + cart.getImage())
+                    .thumbnail(Glide.with(getActivity()).load(R.drawable.lodingimage))
+                    .into(holder.binding.imgIcon);
             double res = (Double.parseDouble(cart.getCost()) * myCarts.get(i).getDiscount()) / 100;
             res = Double.parseDouble(cart.getCost()) - res;
-            holder.txtGram.setText("  " + cart.getWeight() + "  ");
-            holder.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + new DecimalFormat("##.##").format(res));
-            holder.txtTitle.setText("" + cart.getTitle());
+            holder.binding.txtGram.setText("  " + cart.getWeight() + "  ");
+            holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currncy) + new DecimalFormat("##.##").format(res));
+            holder.binding.txtTitle.setText("" + cart.getTitle());
             MyCart myCart = new MyCart();
             myCart.setPid(cart.getPid());
             myCart.setImage(cart.getImage());
@@ -154,39 +149,39 @@ public class CardFragment extends Fragment {
             int qrt = helper.getCard(myCart.getPid(), myCart.getCost());
             if (qrt != -1) {
                 count[0] = qrt;
-                holder.txtcount.setText("" + count[0]);
-                holder.txtcount.setVisibility(View.VISIBLE);
-                holder.imgMins.setVisibility(View.VISIBLE);
+                holder.binding.txtcount.setText("" + count[0]);
+                holder.binding.txtcount.setVisibility(View.VISIBLE);
+                holder.binding.imgMins.setVisibility(View.VISIBLE);
             } else {
-                holder.txtcount.setVisibility(View.INVISIBLE);
-                holder.imgMins.setVisibility(View.INVISIBLE);
+                holder.binding.txtcount.setVisibility(View.INVISIBLE);
+                holder.binding.imgMins.setVisibility(View.INVISIBLE);
             }
             double ress = (Double.parseDouble(myCart.getCost()) / 100.0f) * myCart.getDiscount();
             ress = Double.parseDouble(myCart.getCost()) - ress;
             double temp = ress * qrt;
             totalAmount[0] = totalAmount[0] + temp;
-            holder.imgMins.setOnClickListener(new View.OnClickListener() {
+            holder.binding.imgMins.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    count[0] = Integer.parseInt(holder.txtcount.getText().toString());
+                    count[0] = Integer.parseInt(holder.binding.txtcount.getText().toString());
                     count[0] = count[0] - 1;
                     if (count[0] <= 0) {
-                        holder.txtcount.setVisibility(View.INVISIBLE);
-                        holder.imgMins.setVisibility(View.INVISIBLE);
-                        holder.txtcount.setText("" + count[0]);
+                        holder.binding.txtcount.setVisibility(View.INVISIBLE);
+                        holder.binding.imgMins.setVisibility(View.INVISIBLE);
+                        holder.binding.txtcount.setText("" + count[0]);
                         helper.deleteRData(myCart.getPid(), myCart.getCost());
                         myCarts.remove(cart);
 
                         totalAmount[0] = totalAmount[0] - Double.parseDouble(myCart.getCost());
                         Toast.makeText(getActivity(), "" + myCart.getTitle() + " " + myCart.getWeight() + " is Remove", Toast.LENGTH_LONG).show();
                         if (totalAmount[0] == 0) {
-                            lvlBacket.setVisibility(View.GONE);
+                            binding.lvlbacket.setVisibility(View.GONE);
                         }
                         notifyDataSetChanged();
                         updateItem();
                     } else {
-                        holder.txtcount.setVisibility(View.VISIBLE);
-                        holder.txtcount.setText("" + count[0]);
+                        holder.binding.txtcount.setVisibility(View.VISIBLE);
+                        holder.binding.txtcount.setText("" + count[0]);
                         myCart.setQty(String.valueOf(count[0]));
                         totalAmount[0] = totalAmount[0] - Double.parseDouble(myCart.getCost());
                         helper.insertData(myCart);
@@ -195,16 +190,16 @@ public class CardFragment extends Fragment {
                     }
                 }
             });
-            holder.imgPlus.setOnClickListener(new View.OnClickListener() {
+            holder.binding.imgPlus.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (Integer.parseInt(holder.txtcount.getText().toString()) < myCart.getMqty()) {
-                        holder.txtcount.setVisibility(View.VISIBLE);
-                        holder.imgMins.setVisibility(View.VISIBLE);
-                        count[0] = Integer.parseInt(holder.txtcount.getText().toString());
+                    if (Integer.parseInt(holder.binding.txtcount.getText().toString()) < myCart.getMqty()) {
+                        holder.binding.txtcount.setVisibility(View.VISIBLE);
+                        holder.binding.imgMins.setVisibility(View.VISIBLE);
+                        count[0] = Integer.parseInt(holder.binding.txtcount.getText().toString());
                         totalAmount[0] = totalAmount[0] + Double.parseDouble(myCart.getCost());
                         count[0] = count[0] + 1;
-                        holder.txtcount.setText("" + count[0]);
+                        holder.binding.txtcount.setText("" + count[0]);
                         myCart.setQty(String.valueOf(count[0]));
                         helper.insertData(myCart);
                         updateItem();
@@ -215,7 +210,7 @@ public class CardFragment extends Fragment {
 
                 }
             });
-            holder.imgDelete.setOnClickListener(new View.OnClickListener() {
+            holder.binding.imgDelete.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     AlertDialog myDelete = new AlertDialog.Builder(getActivity())
@@ -253,28 +248,11 @@ public class CardFragment extends Fragment {
         }
 
         public class ViewHolder extends RecyclerView.ViewHolder {
-            @BindView(R.id.img_icon)
-            ImageView imgIcon;
-            @BindView(R.id.txt_title)
-            TextView txtTitle;
-            @BindView(R.id.txt_price)
-            TextView txtPrice;
-            @BindView(R.id.txt_gram)
-            TextView txtGram;
-            @BindView(R.id.img_delete)
-            ImageView imgDelete;
-            @BindView(R.id.img_mins)
-            LinearLayout imgMins;
-            @BindView(R.id.txtcount)
-            TextView txtcount;
-            @BindView(R.id.img_plus)
-            LinearLayout imgPlus;
-            @BindView(R.id.lvl_addremove)
-            LinearLayout lvlAddremove;
+            CustomeMycardBinding binding;
 
-            ViewHolder(View itemView) {
-                super(itemView);
-                ButterKnife.bind(this, itemView);
+            public ViewHolder(CustomeMycardBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
             }
         }
     }
@@ -285,9 +263,9 @@ public class CardFragment extends Fragment {
         double ress = 0;
         int totalItem = 0;
         if (res.getCount() == 0) {
-            lvlNotfound.setVisibility(View.VISIBLE);
-            txtNotfound.setText("Cart Empty");
-            lvlBacket.setVisibility(View.GONE);
+            binding.lvlNotfound.setVisibility(View.VISIBLE);
+            binding.txtNotfound.setText("Cart Empty");
+            binding.lvlbacket.setVisibility(View.GONE);
         }
         while (res.moveToNext()) {
             MyCart rModel = new MyCart();
@@ -301,29 +279,23 @@ public class CardFragment extends Fragment {
             totalItem = totalItem + Integer.parseInt(res.getString(6));
         }
         total = Double.parseDouble(String.valueOf(totalRs));
-        txtItem.setText(totalItem + " Items");
-        totleAmount.setText(sessionManager.getStringData(SessionManager.currncy) + new DecimalFormat("##.##").format(totalRs));
+        binding.txtItem.setText(totalItem + " Items");
+        binding.totleAmount.setText(sessionManager.getStringData(SessionManager.currncy) + new DecimalFormat("##.##").format(totalRs));
         HomeActivity.getInstance().setFrameMargin(60);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
+        binding = null;
     }
 
-    @OnClick(R.id.txt_countinue)
-    public void onViewClicked() {
-
+    private void onContinueClicked() {
         if (sessionManager.getBooleanData(SessionManager.login)) {
-          //  if (sessionManager.getIntData(SessionManager.oMin) <= total) {
-                HomeActivity.getInstance().serchviewHide();
-                HomeActivity.getInstance().titleChange("Placed Order Now");
-                PlaceOrderFragment fragment = new PlaceOrderFragment();
-                HomeActivity.getInstance().callFragment(fragment);
-          /*  } else {
-                Toast.makeText(getActivity(), "Minimum order value of " + sessionManager.getStringData(SessionManager.currncy) + " " + sessionManager.getIntData(SessionManager.oMin), Toast.LENGTH_SHORT).show();
-            }*/
+            HomeActivity.getInstance().serchviewHide();
+            HomeActivity.getInstance().titleChange("Placed Order Now");
+            PlaceOrderFragment fragment = new PlaceOrderFragment();
+            HomeActivity.getInstance().callFragment(fragment);
         } else {
             startActivity(new Intent(getActivity(), LoginActivity.class));
         }

@@ -15,6 +15,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.adepter.CouponAdp;
+import in.atgo.atgouser.databinding.ActivityAboutsBinding;
+import in.atgo.atgouser.databinding.ActivityCoupunBinding;
 import in.atgo.atgouser.model.Coupon;
 import in.atgo.atgouser.model.Couponlist;
 import in.atgo.atgouser.model.RestResponse;
@@ -30,40 +32,34 @@ import com.google.gson.JsonParser;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 
 public class CoupunActivity extends BaseActivity implements GetResult.MyListener, CouponAdp.RecyclerTouchListener {
 
     CustPrograssbar custPrograssbar;
-    @BindView(R.id.recycler_view)
-    RecyclerView recyclerView;
-    @BindView(R.id.img)
-    ImageView img;
-    @BindView(R.id.txt)
-    TextView txt;
     User user;
     SessionManager sessionManager;
     int amount = 0;
     String payment;
 
+    ActivityCoupunBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_coupun);
-        ButterKnife.bind(this);
+        binding = ActivityCoupunBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().setTitle("Apply Coupons");
         amount = getIntent().getIntExtra("amount", 0);
         payment = getIntent().getStringExtra("payment");
         sessionManager = new SessionManager(CoupunActivity.this);
         user = sessionManager.getUserDetails();
         custPrograssbar = new CustPrograssbar();
-        recyclerView.setLayoutManager(new GridLayoutManager(this, 1));
-        recyclerView.setItemAnimator(new DefaultItemAnimator());
-        img.setVisibility(View.GONE);
-        txt.setVisibility(View.GONE);
+        binding.recyclerView.setLayoutManager(new GridLayoutManager(this, 1));
+        binding.recyclerView.setItemAnimator(new DefaultItemAnimator());
+        binding.img.setVisibility(View.GONE);
+        binding.txt.setVisibility(View.GONE);
 
         getCoupuns();
 
@@ -93,8 +89,8 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
             getResult.callForLogin(call, "2");
         } catch (JSONException e) {
             e.printStackTrace();
-            img.setVisibility(View.VISIBLE);
-            txt.setVisibility(View.VISIBLE);
+            binding.img.setVisibility(View.VISIBLE);
+            binding.txt.setVisibility(View.VISIBLE);
         }
 
 
@@ -109,14 +105,14 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
                 Coupon coupon = gson.fromJson(result.toString(), Coupon.class);
                 if (coupon.getResult().equalsIgnoreCase("true")) {
                     CouponAdp couponAdp = new CouponAdp(this, coupon.getCouponlist(), this, amount);
-                    recyclerView.setAdapter(couponAdp);
-                    img.setVisibility(View.GONE);
-                    txt.setVisibility(View.GONE);
+                    binding.recyclerView.setAdapter(couponAdp);
+                    binding.img.setVisibility(View.GONE);
+                    binding.txt.setVisibility(View.GONE);
 
                 }
                 else {
-                    img.setVisibility(View.VISIBLE);
-                    txt.setVisibility(View.VISIBLE);
+                    binding.img.setVisibility(View.VISIBLE);
+                    binding.txt.setVisibility(View.VISIBLE);
 
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
@@ -127,16 +123,16 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
                     finish();
                 } else {
                     sessionManager.setIntData(coupon, 0);
-                    img.setVisibility(View.VISIBLE);
-                    txt.setVisibility(View.VISIBLE);
+                    binding.img.setVisibility(View.VISIBLE);
+                    binding.txt.setVisibility(View.VISIBLE);
 
                 }
             }
 
         } catch (Exception e) {
             sessionManager.setIntData(coupon, 0);
-            img.setVisibility(View.VISIBLE);
-            txt.setVisibility(View.VISIBLE);
+            binding.img.setVisibility(View.VISIBLE);
+            binding.txt.setVisibility(View.VISIBLE);
 
         }
 

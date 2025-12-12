@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,8 +28,12 @@ import in.atgo.atgouser.activity.CoupunActivity;
 import in.atgo.atgouser.activity.HomeActivity;
 import in.atgo.atgouser.activity.PaypalActivity;
 import in.atgo.atgouser.activity.RazerpayActivity;
+import in.atgo.atgouser.adepter.ReletedItemDaynamicAdp;
 import in.atgo.atgouser.database.DatabaseHelper;
 import in.atgo.atgouser.database.MyCart;
+import in.atgo.atgouser.databinding.CustomeSumrryBinding;
+import in.atgo.atgouser.databinding.FragmentOrderSumrryBinding;
+import in.atgo.atgouser.databinding.ReleteditemDaynemicCustomeBinding;
 import in.atgo.atgouser.model.Address;
 import in.atgo.atgouser.model.AddressData;
 import in.atgo.atgouser.model.PaymentItem;
@@ -50,52 +55,13 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
 import in.atgo.atgouser.utils.Utiles;
 import retrofit2.Call;
 
 
 public class OrderSumrryFragment extends Fragment implements GetResult.MyListener {
 
-    @BindView(R.id.my_recycler_view)
-    RecyclerView myRecyclerview;
-    @BindView(R.id.txt_subtotal)
-    TextView txtSubtotal;
-    @BindView(R.id.txt_delivery)
-    TextView txtDelivery;
-    @BindView(R.id.txt_delevritital)
-    TextView txtDelevritital;
-    @BindView(R.id.txt_total)
-    TextView txtTotal;
-    @BindView(R.id.btn_cuntinus)
-    TextView btnCuntinus;
-    @BindView(R.id.lvlone)
-    LinearLayout lvlone;
-    @BindView(R.id.lvltwo)
-    LinearLayout lvltwo;
-    @BindView(R.id.txt_changeadress)
-    TextView txtChangeadress;
-    @BindView(R.id.txt_address)
-    TextView txtAddress;
-    @BindView(R.id.txt_texo)
-    TextView txtTexo;
-    @BindView(R.id.txt_tex)
-    TextView txtTex;
-    @BindView(R.id.img_coopncode)
-    ImageView imgCoopncode;
-    @BindView(R.id.txt_discount)
-    TextView txtDiscount;
-    @BindView(R.id.txt_wallet)
-    TextView txtWallet;
-    @BindView(R.id.img_wallet)
-    ImageView imgWallet;
-    @BindView(R.id.lvl_wallet)
-    LinearLayout lvlWallet;
-    @BindView(R.id.txt_trackorder)
-    TextView txtTrackorder;
+    private FragmentOrderSumrryBinding binding;
     private String time;
     private String data;
     private String payment;
@@ -120,7 +86,6 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
     DatabaseHelper databaseHelper;
     List<MyCart> myCarts;
     SessionManager sessionManager;
-    Unbinder unbinder;
     User user;
     CustPrograssbar custPrograssbar;
     StaggeredGridLayoutManager gridLayoutManager;
@@ -128,8 +93,9 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_order_sumrry, container, false);
-        unbinder = ButterKnife.bind(this, view);
+        binding = FragmentOrderSumrryBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         custPrograssbar = new CustPrograssbar();
         databaseHelper = new DatabaseHelper(getActivity());
         sessionManager = new SessionManager(getActivity());
@@ -137,7 +103,7 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
         HomeActivity.getInstance().setFrameMargin(0);
         user = sessionManager.getUserDetails();
         gridLayoutManager = new StaggeredGridLayoutManager(1, 1);
-        myRecyclerview.setLayoutManager(gridLayoutManager);
+        binding.myRecyclerView.setLayoutManager(gridLayoutManager);
         getAddress();
         myCarts = new ArrayList<>();
         Cursor res = databaseHelper.getAllData();
@@ -156,6 +122,77 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
             rModel.setDiscount(res.getInt(7));
             myCarts.add(rModel);
         }
+
+        binding.txtChangeadress.setOnClickListener(v -> {
+            Utiles.isSelect = true;
+            AddressFragment fragment = new AddressFragment();
+            HomeActivity.getInstance().callFragment(fragment);
+        });
+
+        binding.txtTrackorder.setOnClickListener(v -> {
+            clearFragment();
+        });
+
+        binding.imgWallet.setOnClickListener(v -> {
+            if (sessionManager.getFloatData(SessionManager.wallet) != 0) {
+                sessionManager.setFloatData(SessionManager.wallet, 0);
+                binding.imgWallet.setImageResource(R.drawable.ic_righta);
+            } else {
+                binding.imgWallet.setImageResource(R.drawable.ic_icons_remove_tag);
+                sessionManager.setFloatData(SessionManager.wallet, addressData.getWallet());
+            }
+            update(myCarts);
+        });
+
+        binding.imgCoopncode.setOnClickListener(v -> {
+            if (sessionManager.getIntData(SessionManager.coupon) != 0) {
+                sessionManager.setIntData(SessionManager.coupon, 0);
+                binding.imgCoopncode.setImageResource(R.drawable.ic_righta);
+                update(myCarts);
+                return;
+            }
+
+            String pMethod;
+            if (payment.equalsIgnoreCase("Razorpay") || payment.equalsIgnoreCase("Paypal")) {
+                pMethod = "Pay with online";
+            } else {
+                pMethod = payment;
+            }
+
+            int temp = (int) Math.round(total);
+            startActivity(new Intent(getActivity(), CoupunActivity.class)
+                    .putExtra("amount", temp)
+                    .putExtra("payment", pMethod));
+        });
+
+        binding.btnCuntinus.setOnClickListener(v -> {
+            binding.btnCuntinus.setClickable(false);
+
+            if (payment.equalsIgnoreCase("Razorpay")) {
+                int temtoal = (int) Math.round(total);
+                if (total != 0) {
+                    startActivity(new Intent(getActivity(), RazerpayActivity.class)
+                            .putExtra("amount", temtoal)
+                            .putExtra("detail", paymentItem));
+                } else {
+                    sendorderServer();
+                }
+
+            } else if (payment.equalsIgnoreCase("Paypal")) {
+                if (total != 0) {
+                    startActivity(new Intent(getActivity(), PaypalActivity.class)
+                            .putExtra("amount", total)
+                            .putExtra("detail", paymentItem));
+                } else {
+                    sendorderServer();
+                }
+
+            } else if (payment.equalsIgnoreCase("Cash On Delivery")
+                    || payment.equalsIgnoreCase("Pickup Myself")) {
+                sendorderServer();
+            }
+        });
+
         return view;
 
     }
@@ -173,42 +210,42 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
             double temp = res * qrt;
             totalAmount[0] = totalAmount[0] + temp;
         }
-        txtSubtotal.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(totalAmount[0]));
+        binding.txtSubtotal.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(totalAmount[0]));
         double tex = Double.parseDouble(sessionManager.getStringData(SessionManager.tax));
-        txtTexo.setText("Service Tax(" + tex + "%)");
+        binding.txtTexo.setText("Service Tax(" + tex + "%)");
         tex = (totalAmount[0] / 100.0f) * tex;
-        txtTex.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(tex));
+        binding.txtTex.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(tex));
         totalAmount[0] = totalAmount[0] + tex;
 
         if (payment.equalsIgnoreCase(getResources().getString(R.string.pic_myslf))) {
-            txtDelivery.setVisibility(View.VISIBLE);
-            txtDelevritital.setVisibility(View.VISIBLE);
-            txtDelivery.setText(sessionManager.getStringData(SessionManager.curruncy) + "0");
+            binding.txtDelivery.setVisibility(View.VISIBLE);
+            binding.txtDelevritital.setVisibility(View.VISIBLE);
+            binding.txtDelivery.setText(sessionManager.getStringData(SessionManager.curruncy) + "0");
         } else if(totalAmount[0]<49) {
             totalAmount[0] = totalAmount[0] + selectaddress.getDeliveryCharge();
-            txtDelivery.setText(sessionManager.getStringData(SessionManager.curruncy) + selectaddress.getDeliveryCharge());
+            binding.txtDelivery.setText(sessionManager.getStringData(SessionManager.curruncy) + selectaddress.getDeliveryCharge());
         }
         else {
-            txtDelivery.setText(sessionManager.getStringData(SessionManager.curruncy) + "0");
+            binding.txtDelivery.setText(sessionManager.getStringData(SessionManager.curruncy) + "0");
 
         }
         if (sessionManager.getIntData(SessionManager.coupon) != 0) {
-            imgCoopncode.setImageResource(R.drawable.ic_icons_remove_tag);
+            binding.imgCoopncode.setImageResource(R.drawable.ic_icons_remove_tag);
         } else {
-            imgCoopncode.setImageResource(R.drawable.ic_righta);
+            binding.imgCoopncode.setImageResource(R.drawable.ic_righta);
 
         }
         if (sessionManager.getFloatData(SessionManager.wallet) != 0) {
-            imgWallet.setImageResource(R.drawable.ic_icons_remove_tag);
+            binding.imgWallet.setImageResource(R.drawable.ic_icons_remove_tag);
         } else {
-            imgWallet.setImageResource(R.drawable.ic_righta);
+            binding.imgWallet.setImageResource(R.drawable.ic_righta);
 
         }
         totalAmount[0] = totalAmount[0] - sessionManager.getIntData(SessionManager.coupon);
 
         if (sessionManager.getFloatData(SessionManager.wallet) != 0) {
-            lvlWallet.setVisibility(View.VISIBLE);
-            txtWallet.setText("Wallet Amount " + sessionManager.getStringData(SessionManager.curruncy) + 0.0);
+            binding.lvlWallet.setVisibility(View.VISIBLE);
+            binding.txtWallet.setText("Wallet Amount " + sessionManager.getStringData(SessionManager.curruncy) + 0.0);
             if (sessionManager.getFloatData(SessionManager.wallet) < totalAmount[0]) {
                 totalAmount[0] = totalAmount[0] - addressData.getWallet();
                 wallet=addressData.getWallet();
@@ -217,20 +254,20 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
                 double temp = addressData.getWallet() - totalAmount[0];
                 wallet=Float.parseFloat(String.valueOf(totalAmount[0]));
                 totalAmount[0] = 0.0;
-                txtWallet.setText("Wallet Amount " + sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(temp));
+                binding.txtWallet.setText("Wallet Amount " + sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(temp));
             }
         } else if (addressData.getWallet() != 0) {
             wallet=0;
-            txtWallet.setText("Wallet Amount " + sessionManager.getStringData(SessionManager.curruncy) + addressData.getWallet());
-            lvlWallet.setVisibility(View.VISIBLE);
+            binding.txtWallet.setText("Wallet Amount " + sessionManager.getStringData(SessionManager.curruncy) + addressData.getWallet());
+            binding.lvlWallet.setVisibility(View.VISIBLE);
         } else {
             wallet=0;
-            lvlWallet.setVisibility(View.GONE);
+            binding.lvlWallet.setVisibility(View.GONE);
         }
 
-        txtTotal.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(totalAmount[0]));
-        btnCuntinus.setText("Place Order - " + sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(totalAmount[0]));
-        txtDiscount.setText(sessionManager.getStringData(SessionManager.curruncy) + " " + sessionManager.getIntData(SessionManager.coupon));
+        binding.txtTotal.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(totalAmount[0]));
+        binding.btnCuntinus.setText("Place Order - " + sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(totalAmount[0]));
+        binding.txtDiscount.setText(sessionManager.getStringData(SessionManager.curruncy) + " " + sessionManager.getIntData(SessionManager.coupon));
 
         total = totalAmount[0];
     }
@@ -256,17 +293,18 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
 
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            View view = mInflater.inflate(R.layout.custome_sumrry, parent, false);
-            return new ViewHolder(view);
+            CustomeSumrryBinding binding =
+                    CustomeSumrryBinding.inflate(mInflater, parent, false);
+            return new ViewHolder(binding);
         }
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int i) {
             MyCart cart = mData.get(i);
-            Glide.with(getActivity()).load(APIClient.baseUrl + "/" + cart.getImage()).thumbnail(Glide.with(getActivity()).load(R.drawable.lodingimage)).into(holder.imgIcon);
+            Glide.with(getActivity()).load(APIClient.baseUrl + "/" + cart.getImage()).thumbnail(Glide.with(getActivity()).load(R.drawable.lodingimage)).into(holder.binding.imgIcon);
             double res = (Double.parseDouble(cart.getCost()) / 100.0f) * cart.getDiscount();
             res = Double.parseDouble(cart.getCost()) - res;
-            holder.txtTitle.setText("" + cart.getTitle());
+            holder.binding.txtTitle.setText("" + cart.getTitle());
             MyCart myCart = new MyCart();
             myCart.setPid(cart.getPid());
             myCart.setImage(cart.getImage());
@@ -274,9 +312,9 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
             myCart.setWeight(cart.getWeight());
             myCart.setCost(cart.getCost());
             int qrt = helper.getCard(myCart.getPid(), myCart.getCost());
-            holder.txtPriceanditem.setText(qrt + " item x " + sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(res));
+            holder.binding.txtPriceanditem.setText(qrt + " item x " + sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(res));
             double temp = res * qrt;
-            holder.txtPrice.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(temp));
+            holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.curruncy) + new DecimalFormat("##.##").format(temp));
 
         }
 
@@ -286,18 +324,11 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
         }
 
         public class ViewHolder extends RecyclerView.ViewHolder {
-            @BindView(R.id.img_icon)
-            ImageView imgIcon;
-            @BindView(R.id.txt_title)
-            TextView txtTitle;
-            @BindView(R.id.txt_priceanditem)
-            TextView txtPriceanditem;
-            @BindView(R.id.txt_price)
-            TextView txtPrice;
+            final CustomeSumrryBinding binding;
 
-            ViewHolder(View itemView) {
-                super(itemView);
-                ButterKnife.bind(this, itemView);
+            public ViewHolder(@NonNull CustomeSumrryBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
             }
 
         }
@@ -347,15 +378,15 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
                 RestResponse response = gson.fromJson(result.toString(), RestResponse.class);
                 Toast.makeText(getActivity(), "" + response.getResponseMsg(), Toast.LENGTH_LONG).show();
                 if (response.getResult().equals("true")) {
-                    lvlone.setVisibility(View.GONE);
-                    lvltwo.setVisibility(View.VISIBLE);
+                    binding.lvlone.setVisibility(View.GONE);
+                    binding.lvltwo.setVisibility(View.VISIBLE);
                     databaseHelper.deleteCard();
                     isorder = true;
 
                 }
             } else if (callNo.equalsIgnoreCase("2323")) {
                 Gson gson = new Gson();
-                btnCuntinus.setClickable(true);
+                binding.btnCuntinus.setClickable(true);
 
                 addressData = gson.fromJson(result.toString(), AddressData.class);
                 if (addressData.getResult().equalsIgnoreCase("true")) {
@@ -367,9 +398,9 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
                             Toast.makeText(getActivity(), "Please Update Your Area Name.Because It's Not match with Our Delivery Location", Toast.LENGTH_LONG).show();
                             startActivity(new Intent(getActivity(), AddressActivity.class).putExtra("MyClass", selectaddress));
                         } else {
-                            txtAddress.setText(selectaddress.getHno() + "," + selectaddress.getSociety() + "," + selectaddress.getArea() + "," + selectaddress.getLandmark() + "," + selectaddress.getName());
+                            binding.txtAddress.setText(selectaddress.getHno() + "," + selectaddress.getSociety() + "," + selectaddress.getArea() + "," + selectaddress.getLandmark() + "," + selectaddress.getName());
                             ItemAdp itemAdp = new ItemAdp(getActivity(), myCarts);
-                            myRecyclerview.setAdapter(itemAdp);
+                            binding.myRecyclerView.setAdapter(itemAdp);
                             update(myCarts);
                         }
 
@@ -390,71 +421,6 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
             }
         } catch (Exception e) {
             e.printStackTrace();
-        }
-    }
-
-    @OnClick({R.id.txt_changeadress, R.id.btn_cuntinus, R.id.txt_trackorder, R.id.img_coopncode, R.id.img_wallet})
-    public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.txt_changeadress:
-                Utiles.isSelect = true;
-                AddressFragment fragment = new AddressFragment();
-                HomeActivity.getInstance().callFragment(fragment);
-                break;
-            case R.id.txt_trackorder:
-                clearFragment();
-                break;
-            case R.id.img_wallet:
-                if (sessionManager.getFloatData(SessionManager.wallet) != 0) {
-                    sessionManager.setFloatData(SessionManager.wallet, 0);
-                    imgWallet.setImageResource(R.drawable.ic_righta);
-
-                } else {
-                    imgWallet.setImageResource(R.drawable.ic_icons_remove_tag);
-                    sessionManager.setFloatData(SessionManager.wallet, addressData.getWallet());
-                }
-                update(myCarts);
-                break;
-            case R.id.img_coopncode:
-                if (sessionManager.getIntData(SessionManager.coupon) != 0) {
-                    sessionManager.setIntData(SessionManager.coupon, 0);
-                    imgCoopncode.setImageResource(R.drawable.ic_righta);
-                    update(myCarts);
-                    return;
-                }
-                String pMethod;
-                if (payment.equalsIgnoreCase("Razorpay") || payment.equalsIgnoreCase("Paypal")) {
-                    pMethod = "Pay with online";
-                } else {
-                    pMethod = payment;
-
-                }
-                int temp = (int) Math.round(total);
-                startActivity(new Intent(getActivity(), CoupunActivity.class).putExtra("amount", temp).putExtra("payment", pMethod));
-                break;
-            case R.id.btn_cuntinus:
-                btnCuntinus.setClickable(false);
-                if (payment.equalsIgnoreCase("Razorpay")) {
-                    int temtoal = (int) Math.round(total);
-                    if (total != 0) {
-                        startActivity(new Intent(getActivity(), RazerpayActivity.class).putExtra("amount", temtoal).putExtra("detail", paymentItem));
-
-                    } else {
-                        sendorderServer();
-                    }
-                } else if (payment.equalsIgnoreCase("Paypal")) {
-                    if (total != 0) {
-                        startActivity(new Intent(getActivity(), PaypalActivity.class).putExtra("amount", total).putExtra("detail", paymentItem));
-                    } else {
-                        sendorderServer();
-                    }
-                } else if (payment.equalsIgnoreCase("Cash On Delivery") || payment.equalsIgnoreCase("Pickup Myself")) {
-                    sendorderServer();
-                }
-
-                break;
-            default:
-                break;
         }
     }
 
@@ -502,8 +468,8 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
         HomeActivity.getInstance().serchviewHide();
         HomeActivity.getInstance().setFrameMargin(0);
         try {
-            if (btnCuntinus != null) {
-                btnCuntinus.setClickable(true);
+            if (binding.btnCuntinus != null) {
+                binding.btnCuntinus.setClickable(true);
             }
             if (paymentsucsses == 1) {
                 paymentsucsses = 0;
@@ -512,12 +478,12 @@ public class OrderSumrryFragment extends Fragment implements GetResult.MyListene
             if (sessionManager != null) {
                 selectaddress = sessionManager.getAddress();
                 if (selectaddress != null) {
-                    txtAddress.setText(selectaddress.getHno() + "," + selectaddress.getSociety() + "," + selectaddress.getArea() + "," + selectaddress.getLandmark() + "," + selectaddress.getName());
+                    binding.txtAddress.setText(selectaddress.getHno() + "," + selectaddress.getSociety() + "," + selectaddress.getArea() + "," + selectaddress.getLandmark() + "," + selectaddress.getName());
                     update(myCarts);
                     if (Utiles.isRef) {
                         Utiles.isRef = false;
                         ItemAdp itemAdp = new ItemAdp(getActivity(), myCarts);
-                        myRecyclerview.setAdapter(itemAdp);
+                        binding.myRecyclerView.setAdapter(itemAdp);
                     }
                 }
             }

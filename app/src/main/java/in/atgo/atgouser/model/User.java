@@ -12,6 +12,9 @@ public class User implements Serializable {
     @SerializedName("id")
     @Expose
     private String id;
+    @SerializedName("photo")
+    @Expose
+    private String photo;
     @SerializedName("name")
     @Expose
     private String name;
@@ -52,11 +55,11 @@ public class User implements Serializable {
     @SerializedName("rdate")
     @Expose
     private String rdate;
-    @SerializedName("pin")
+   /* @SerializedName("pin")
     @Expose
-    private String pin;
+    private String pin;*/
 
-    private String rcode;
+  /*  private String rcode;*/
 
     public String getId() {
         return id;
@@ -64,6 +67,14 @@ public class User implements Serializable {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void setPhoto(String photo) {
+        this.photo = photo;
     }
 
     public String getName() {
@@ -162,13 +173,13 @@ public class User implements Serializable {
         this.rdate = rdate;
     }
 
-    public String getPin() {
+   /* public String getPin() {
         return pin;
     }
 
     public void setPin(String pin) {
         this.pin = pin;
-    }
+    }*/
 
 
     public String getCcode() {
@@ -179,11 +190,11 @@ public class User implements Serializable {
         this.ccode = ccode;
     }
 
-    public String getRcode() {
+/*    public String getRcode() {
         return rcode;
     }
 
     public void setRcode(String rcode) {
         this.rcode = rcode;
-    }
+    }*/
 }

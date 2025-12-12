@@ -6,37 +6,41 @@
     android:layout_height="match_parent"
     android:layout_weight="1"
     android:orientation="vertical"
+    android:fitsSystemWindows="true"
     tools:context="in.atgo.atgouser.MainActivity">
 
 
-    <androidx.viewpager.widget.ViewPager
+    <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/vpPager"
-
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="horizontal"
         tools:ignore="MissingConstraints" />
 
-    <LinearLayout
-
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="80dp"
         android:layout_alignParentBottom="true"
         android:gravity="center"
         android:orientation="horizontal">
 
-        <com.merhold.extensiblepageindicator.ExtensiblePageIndicator
+
+        <me.relex.circleindicator.CircleIndicator3
             android:id="@+id/flexibleIndicator"
-            android:layout_width="150dp"
+            android:layout_width="match_parent"
             android:layout_height="15dp"
-            app:indicatorActiveColor="@color/colorPrimary"
-            app:indicatorInactiveColor="@color/colorGrey"
-            app:indicatorPadding="10dp"
-            app:indicatorRadius="6dp" />
+            android:layout_centerHorizontal="true"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            app:ci_width="8dp"
+            app:ci_height="8dp"
+            app:ci_margin="6dp"
+            app:ci_drawable="@drawable/indicator_selected"
+            app:ci_drawable_unselected="@drawable/indicator_unselected"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:gravity="right|center"
-
            android:layout_gravity="center"
             android:layout_height="80dp">
 
@@ -60,7 +64,7 @@
             </LinearLayout>
         </LinearLayout>
 
-    </LinearLayout>
+    </RelativeLayout>
     <TextView
         android:id="@+id/btn_skip"
         android:layout_width="wrap_content"

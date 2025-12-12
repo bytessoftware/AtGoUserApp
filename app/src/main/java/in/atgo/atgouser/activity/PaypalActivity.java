@@ -12,14 +12,14 @@ import in.atgo.atgouser.R;
 import in.atgo.atgouser.model.PaymentItem;
 import in.atgo.atgouser.fragment.OrderSumrryFragment;
 
-import com.paypal.android.sdk.payments.PayPalAuthorization;
+/*import com.paypal.android.sdk.payments.PayPalAuthorization;
 import com.paypal.android.sdk.payments.PayPalConfiguration;
 import com.paypal.android.sdk.payments.PayPalFuturePaymentActivity;
 import com.paypal.android.sdk.payments.PayPalPayment;
 import com.paypal.android.sdk.payments.PayPalProfileSharingActivity;
 import com.paypal.android.sdk.payments.PayPalService;
 import com.paypal.android.sdk.payments.PaymentActivity;
-import com.paypal.android.sdk.payments.PaymentConfirmation;
+import com.paypal.android.sdk.payments.PaymentConfirmation;*/
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -31,7 +31,7 @@ public class PaypalActivity extends AppCompatActivity {
     private static final int REQUEST_CODE_PAYMENT = 1;
     private static final int REQUEST_CODE_FUTURE_PAYMENT = 2;
     private static final int REQUEST_CODE_PROFILE_SHARING = 3;
-    PayPalConfiguration config;
+ /*   PayPalConfiguration config;*/
     double amount = 0;
 
     @Override
@@ -42,7 +42,7 @@ public class PaypalActivity extends AppCompatActivity {
         String configClientId = paymentItem.getCredValue();
         amount = getIntent().getDoubleExtra("amount", 0.0);
         String configEnvironment;
-        if (paymentItem.getCredTitle().equalsIgnoreCase("Live")) {
+       /* if (paymentItem.getCredTitle().equalsIgnoreCase("Live")) {
             configEnvironment = PayPalConfiguration.ENVIRONMENT_PRODUCTION;
         } else {
             configEnvironment = PayPalConfiguration.ENVIRONMENT_SANDBOX;
@@ -54,29 +54,29 @@ public class PaypalActivity extends AppCompatActivity {
 
         Intent intent = new Intent(this, PayPalService.class);
         intent.putExtra(PayPalService.EXTRA_PAYPAL_CONFIGURATION, config);
-        startService(intent);
+        startService(intent);*/
         onBuyPressed();
     }
 
     public void onBuyPressed() {
-        PayPalPayment thingToBuy = getThingToBuy(PayPalPayment.PAYMENT_INTENT_SALE);
+       /* PayPalPayment thingToBuy = getThingToBuy(PayPalPayment.PAYMENT_INTENT_SALE);
         Intent intent = new Intent(this, PaymentActivity.class);
         intent.putExtra(PayPalService.EXTRA_PAYPAL_CONFIGURATION, config);
         intent.putExtra(PaymentActivity.EXTRA_PAYMENT, thingToBuy);
-        startActivityForResult(intent, REQUEST_CODE_PAYMENT);
+        startActivityForResult(intent, REQUEST_CODE_PAYMENT);*/
 
     }
 
-    private PayPalPayment getThingToBuy(String paymentIntent) {
+  /*  private PayPalPayment getThingToBuy(String paymentIntent) {
         return new PayPalPayment(new BigDecimal(amount), "USD", getResources().getString(R.string.app_name),
                 paymentIntent);
 
-    }
+    }*/
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_CODE_PAYMENT) {
+        /*if (requestCode == REQUEST_CODE_PAYMENT) {
             if (resultCode == Activity.RESULT_OK) {
                 PaymentConfirmation confirm =
                         data.getParcelableExtra(PaymentActivity.EXTRA_RESULT_CONFIRMATION);
@@ -131,7 +131,7 @@ public class PaypalActivity extends AppCompatActivity {
                         "ProfileSharingExample",
                         "Probably the attempt to previously start the PayPalService had an invalid PayPalConfiguration. Please see the docs.");
             }
-        }
+        }*/
     }
 
 
