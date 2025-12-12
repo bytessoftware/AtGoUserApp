@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="@color/colorWhite">
 
 
@@ -20,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginLeft="10dp"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="32dp"
             android:layout_marginRight="10dp"
             android:layout_marginBottom="-12dp"
             android:elevation="10dp"
@@ -347,6 +348,7 @@
                         android:background="@color/colorGrey" />
                 </LinearLayout>
 
+<!--
                 <com.kofigyan.stateprogressbar.StateProgressBar
                     android:id="@+id/time_view"
                     android:layout_width="match_parent"
@@ -364,6 +366,7 @@
                     app:spb_stateNumberBackgroundColor="#808080"
                     app:spb_stateNumberForegroundColor="#eeeeee"
                     app:spb_stateTextSize="12dp" />
+-->
 
                 <ScrollView
                     android:layout_width="match_parent"

@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityOtpBinding;
+import in.atgo.atgouser.databinding.ActivityWallateHistryBinding;
 import in.atgo.atgouser.model.HistryItem;
 import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.model.WalletHistry;
@@ -28,29 +30,29 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 public class WallateHistryActivity extends BaseActivity implements GetResult.MyListener {
 
-    @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
 
     CustPrograssbar custPrograssbar;
     SessionManager sessionManager;
     User user;
 
+    ActivityWallateHistryBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        setContentView(R.layout.activity_wallate_histry);
-        ButterKnife.bind(this);
+        binding = ActivityWallateHistryBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         getSupportActionBar().setTitle("Wallet History");
+
         sessionManager = new SessionManager(WallateHistryActivity.this);
         user = sessionManager.getUserDetails();
         custPrograssbar = new CustPrograssbar();
+
+        recyclerView = binding.recyclerView; // ⭐ Initialize here
 
         recyclerView.setLayoutManager(new GridLayoutManager(WallateHistryActivity.this, 1));
         recyclerView.setItemAnimator(new DefaultItemAnimator());

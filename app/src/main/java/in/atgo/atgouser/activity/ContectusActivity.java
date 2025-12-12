@@ -8,27 +8,27 @@ import android.text.Html;
 import android.widget.TextView;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityAboutsBinding;
+import in.atgo.atgouser.databinding.ActivityContectusBinding;
 import in.atgo.atgouser.utils.SessionManager;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 
 public class ContectusActivity extends BaseActivity {
-    @BindView(R.id.txt_contac)
-    TextView txtContac;
     SessionManager sessionManager;
+    ActivityContectusBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_contectus);
-        ButterKnife.bind(this);
+        binding = ActivityContectusBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            txtContac.setText(Html.fromHtml(sessionManager.getStringData(contactUs), Html.FROM_HTML_MODE_COMPACT));
+            binding.txtContac.setText(Html.fromHtml(sessionManager.getStringData(contactUs), Html.FROM_HTML_MODE_COMPACT));
         } else {
-            txtContac.setText(Html.fromHtml(sessionManager.getStringData(contactUs)));
+            binding.txtContac.setText(Html.fromHtml(sessionManager.getStringData(contactUs)));
         }
     }
 }

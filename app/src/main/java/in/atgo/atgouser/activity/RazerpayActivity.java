@@ -8,6 +8,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityRatesBinding;
+import in.atgo.atgouser.databinding.ActivityRazorpayBinding;
 import in.atgo.atgouser.model.PaymentItem;
 import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.utils.SessionManager;
@@ -16,7 +18,6 @@ import com.razorpay.PaymentResultListener;
 
 import org.json.JSONObject;
 
-import butterknife.ButterKnife;
 import in.atgo.atgouser.fragment.OrderSumrryFragment;
 
 
@@ -25,11 +26,14 @@ public class RazerpayActivity extends AppCompatActivity implements PaymentResult
     double amount = 0;
     User user;
     PaymentItem paymentItem;
+
+    ActivityRazorpayBinding binding;
     @Override
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        setContentView(R.layout.activity_razorpay);
-        ButterKnife.bind(this);
+        binding = ActivityRazorpayBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(this);
         user = sessionManager.getUserDetails();
         amount = getIntent().getIntExtra("amount", 0);

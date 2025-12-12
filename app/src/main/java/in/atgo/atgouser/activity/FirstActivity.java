@@ -1,19 +1,21 @@
 package in.atgo.atgouser.activity;
 
+import static androidx.core.content.ContextCompat.startActivity;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.utils.SessionManager;
 import in.atgo.atgouser.utils.Utiles;
 
-import permission.auron.com.marshmallowpermissionhelper.ActivityManagePermission;
 
-public class FirstActivity extends ActivityManagePermission {
+public class FirstActivity extends AppCompatActivity {
     SessionManager sessionManager;
 
     @Override

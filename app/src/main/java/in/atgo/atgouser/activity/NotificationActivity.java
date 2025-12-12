@@ -14,6 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityLoginBinding;
+import in.atgo.atgouser.databinding.ActivityNotificationBinding;
 import in.atgo.atgouser.model.Noti;
 import in.atgo.atgouser.model.ResNoti;
 import in.atgo.atgouser.model.User;
@@ -30,26 +32,24 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 
 public class NotificationActivity extends AppCompatActivity implements GetResult.MyListener {
 
-    @BindView(R.id.lvl_myorder)
-    LinearLayout lvlMyorder;
-    @BindView(R.id.txt_notiempty)
-    TextView txtNotiempty;
     User user;
     SessionManager sessionManager;
     List<Noti> notiList;
     Context context;
+
+    ActivityNotificationBinding binding;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_notification);
-        ButterKnife.bind(this);
+        binding = ActivityNotificationBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         context=this;
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("Notification");
@@ -108,11 +108,11 @@ public class NotificationActivity extends AppCompatActivity implements GetResult
                     notiList = new ArrayList<>();
                     notiList = resNoti.getData();
                     if (!notiList.isEmpty()) {
-                        txtNotiempty.setVisibility(View.GONE);
-                        setNotiList(lvlMyorder, notiList);
+                        binding.txtNotiempty.setVisibility(View.GONE);
+                        setNotiList(binding.lvlMyorder, notiList);
                     }
                 } else {
-                    txtNotiempty.setVisibility(View.VISIBLE);
+                    binding.txtNotiempty.setVisibility(View.VISIBLE);
                 }
             }
         } catch (Exception e) {
@@ -123,7 +123,7 @@ public class NotificationActivity extends AppCompatActivity implements GetResult
     protected void onResume() {
         super.onResume();
         if (notiList != null && !notiList.isEmpty())
-            setNotiList(lvlMyorder, notiList);
+            setNotiList(binding.lvlMyorder, notiList);
     }
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {

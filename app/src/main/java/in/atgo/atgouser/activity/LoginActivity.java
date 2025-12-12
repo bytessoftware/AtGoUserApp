@@ -12,7 +12,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityItemDetailsBinding;
+import in.atgo.atgouser.databinding.ActivityLoginBinding;
 import in.atgo.atgouser.model.LoginUser;
+import in.atgo.atgouser.model.OtpRequest;
+import in.atgo.atgouser.model.OtpResponse;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.retrofit.GetResult;
 import in.atgo.atgouser.retrofit.Retrofitinstance;
@@ -31,28 +35,24 @@ import org.json.JSONObject;
 
 import java.util.Random;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class LoginActivity extends AppCompatActivity implements GetResult.MyListener {
 
-    @BindView(R.id.ed_username)
-    EditText edUsername;
-    @BindView(R.id.ed_password)
-    EditText edPassword;
     SessionManager sessionManager;
     CustPrograssbar custPrograssbar;
     String randomNum;
     String message;
+
+    ActivityLoginBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
-        ButterKnife.bind(this);
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(LoginActivity.this);
 
@@ -61,35 +61,27 @@ public class LoginActivity extends AppCompatActivity implements GetResult.MyList
 
         message="Dear user your one time password (OTP) is" +" "+randomNum+" "+ "Do not share with anyone Regards Mpluse";
 
-    }
-    @OnClick({R.id.btn_login, R.id.btn_sign, R.id.txt_forgotpassword})
-    public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.btn_login:
+        binding.btnLogin.setOnClickListener(v -> {
+            if (validation()) {
+                sendOtp();
+            }
+        });
 
-                if (validation()) {
-                    //isvarification=3;
-                    sendOtp();
+        binding.btnSign.setOnClickListener(v -> {
+            startActivity(new Intent(LoginActivity.this, SingActivity.class));
+            finish();
+        });
 
-                }
-                break;
-            case R.id.btn_sign:
-                startActivity(new Intent(LoginActivity.this, SingActivity.class));
-                finish();
-                break;
-            case R.id.txt_forgotpassword:
-                startActivity(new Intent(LoginActivity.this, ForgotActivity.class));
-                break;
-            default:
-                break;
-        }
+        binding.txtForgotpassword.setOnClickListener(v -> {
+            startActivity(new Intent(LoginActivity.this, ForgotActivity.class));
+        });
     }
     private void loginUser() {
         custPrograssbar.prograssCreate(LoginActivity.this);
         JSONObject jsonObject = new JSONObject();
         try {
-            jsonObject.put("mobile", edUsername.getText().toString());
-            jsonObject.put("password", edPassword.getText().toString());
+            jsonObject.put("mobile", binding.edUsername.getText().toString());
+            jsonObject.put("password", binding.edPassword.getText().toString());
             jsonObject.put("imei", Utiles.getIMEI(LoginActivity.this));
             JsonParser jsonParser = new JsonParser();
 
@@ -103,8 +95,8 @@ public class LoginActivity extends AppCompatActivity implements GetResult.MyList
         }
     }
     public boolean validation() {
-        if (edUsername.getText().toString().isEmpty()) {
-            edUsername.setError("Enter Mobile No");
+        if (binding.edUsername.getText().toString().isEmpty()) {
+            binding.edUsername.setError("Enter Mobile No");
             return false;
         }
        /* if (edPassword.getText().toString().isEmpty()) {
@@ -133,59 +125,57 @@ public class LoginActivity extends AppCompatActivity implements GetResult.MyList
     }
 
    public void sendOtp(){
-        custPrograssbar.prograssCreate(LoginActivity.this);
+
+       custPrograssbar.prograssCreate(LoginActivity.this);
+
+       String phoneNumber = binding.edUsername.getText().toString();
+
+       OtpRequest requestBody = new OtpRequest(phoneNumber);
+
        UserService userService = Retrofitinstance.getRetrofitInstance().create(UserService.class);
-       Call call=userService.SendSms(
-               "mpluse1",
-               message,
-               "MPEOTP",
-               "TRANS",
-               edUsername.getText().toString(),
-               "de509d06-c445-4d1b-a80b-fe95f8021b61",
-               "1401629230000044867",
-               "1407165788968521357"
-       );
+       Call<OtpResponse> call = userService.sendOtp(requestBody);
 
-       call.enqueue(new Callback() {
+
+       call.enqueue(new Callback<OtpResponse>() {
            @Override
-           public void onResponse(Call call, Response response) {
+           public void onResponse(Call<OtpResponse> call, Response<OtpResponse> response) {
                custPrograssbar.closePrograssBar();
-               try {
-                   Log.d("response",response.body().toString());
-                   JSONArray jsonArray = new JSONArray(new Gson().toJson(response.body()));
-                   JSONObject jsonObject=jsonArray.getJSONObject(0);
-                   String res=jsonObject.getString("status");
-                   if (res.equals("success")){
-                       Toast.makeText(LoginActivity.this, ""+jsonObject.getString("msg"), Toast.LENGTH_SHORT).show();
 
-                       startActivity(new Intent(LoginActivity.this, VerifyPhoneActivity.class).putExtra("phone",edUsername.getText().toString()).putExtra("code","+91").putExtra("OtpCode",randomNum));
+               if (response.isSuccessful() && response.body() != null) {
+
+                   OtpResponse otpResponse = response.body();
+                   String resCode = otpResponse.getResponseCode();
+                   String result = otpResponse.getResult();
+                   String msg = otpResponse.getResponseMsg();
+
+                   if (resCode.equals("200") && result.equals("true")){
+
+                       Toast.makeText(LoginActivity.this, "" + msg, Toast.LENGTH_LONG).show();
+                       // Assuming you extract the actual OTP code and store it in a variable called 'actualOtp'
+                       String actualOtp = "766848"; // Placeholder: Implement parsing here!
+
+                       startActivity(new Intent(LoginActivity.this, VerifyPhoneActivity.class)
+                               .putExtra("phone", phoneNumber)
+                               .putExtra("code", "+91")
+                               .putExtra("OtpCode", msg)
+                       );
                        finish();
 
-                   }else {
-                       Toast.makeText(LoginActivity.this, "Something Went Wrong", Toast.LENGTH_SHORT).show();
+                   } else {
+                       Toast.makeText(LoginActivity.this, "OTP Request Failed: " + msg, Toast.LENGTH_LONG).show();
                    }
 
-
-               } catch (Exception e) {
-                   Toast.makeText(LoginActivity.this, ""+e, Toast.LENGTH_SHORT).show();
-                   throw new RuntimeException(e);
+               } else {
+                   Toast.makeText(LoginActivity.this, "Server Error: " + response.code(), Toast.LENGTH_SHORT).show();
                }
-
-
            }
 
            @Override
-           public void onFailure(Call call, Throwable t) {
-               Toast.makeText(LoginActivity.this, ""+t, Toast.LENGTH_SHORT).show();
-
+           public void onFailure(Call<OtpResponse> call, Throwable t) {
+               custPrograssbar.closePrograssBar();
+               // Handle network errors (no internet, timeout, etc.)
+               Toast.makeText(LoginActivity.this, "Network Error: " + t.getMessage(), Toast.LENGTH_LONG).show();
            }
        });
-
-
    }
-
-
-
-
-
 }

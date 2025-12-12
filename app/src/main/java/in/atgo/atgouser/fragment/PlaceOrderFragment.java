@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.activity.HomeActivity;
+import in.atgo.atgouser.databinding.FragmentPlaseOrderBinding;
 import in.atgo.atgouser.model.Payment;
 import in.atgo.atgouser.model.PaymentItem;
 import in.atgo.atgouser.model.Times;
@@ -35,23 +36,21 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
 import retrofit2.Call;
 
 public class PlaceOrderFragment extends Fragment implements View.OnClickListener, GetResult.MyListener {
+    private FragmentPlaseOrderBinding binding;
+
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
 
-    @BindView(R.id.radiogroup)
+   /* @BindView(R.id.radiogroup)
     RadioGroup rdgTime;
     Unbinder unbinder;
     @BindView(R.id.txt_selectdate)
     TextView txtSelectdate;
     @BindView(R.id.lvl_paymnet)
-    LinearLayout lvlPaymnet;
+    LinearLayout lvlPaymnet;*/
     int day = 1;
     CustPrograssbar custPrograssbar;
     SessionManager sessionManager;
@@ -77,20 +76,24 @@ public class PlaceOrderFragment extends Fragment implements View.OnClickListener
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_plase_order, container, false);
-        unbinder = ButterKnife.bind(this, view);
+        binding = FragmentPlaseOrderBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
         custPrograssbar = new CustPrograssbar();
         sessionManager=new SessionManager(getActivity());
         getTimeSlot();
-        txtSelectdate.setText("" + getCurrentDate());
+        binding.txtSelectdate.setText("" + getCurrentDate());
         HomeActivity.getInstance().setFrameMargin(0);
+
+        binding.imgLdate.setOnClickListener(v -> minusDate(binding.txtSelectdate.getText().toString()));
+        binding.imgRdate.setOnClickListener(v -> addDate(binding.txtSelectdate.getText().toString()));
+
         return view;
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
+        binding = null;
     }
 
     @Override
@@ -137,15 +140,15 @@ public class PlaceOrderFragment extends Fragment implements View.OnClickListener
                     rdbtn.setId(View.generateViewId());
                     rdbtn.setText(times.getData().get(i).getMintime() + " - " + times.getData().get(i).getMaxtime());
                     rdbtn.setOnClickListener(this);
-                    rdgTime.addView(rdbtn);
+                    binding.radiogroup.addView(rdbtn);
                 }
-                rdgTime.check(rdbtn.getId());
+                binding.radiogroup.check(rdbtn.getId());
                 getPayment();
             } else if (callNo.equalsIgnoreCase("2")) {
                 custPrograssbar.closePrograssBar();
                 Gson gson = new Gson();
                 Payment payment = gson.fromJson(result.toString(), Payment.class);
-                setJoinPlayrList(lvlPaymnet, payment.getData());
+                setJoinPlayrList(binding.lvlPaymnet, payment.getData());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -166,12 +169,12 @@ public class PlaceOrderFragment extends Fragment implements View.OnClickListener
                 try {
 
 
-                        int selectedId = rdgTime.getCheckedRadioButtonId();
-                        RadioButton selectTime = rdgTime.findViewById(selectedId);
+                        int selectedId = binding.radiogroup.getCheckedRadioButtonId();
+                        RadioButton selectTime = binding.radiogroup.findViewById(selectedId);
                         sessionManager.setIntData(SessionManager.coupon, 0);
                         OrderSumrryFragment fragment = new OrderSumrryFragment();
                         Bundle bundle = new Bundle();
-                        bundle.putString("DATE", txtSelectdate.getText().toString());
+                        bundle.putString("DATE", binding.txtSelectdate.getText().toString());
                         bundle.putString("TIME", selectTime.getText().toString());
                         bundle.putString("PAYMENT", paymentItem.getTitle());
                         bundle.putSerializable("PAYMENTDETAILS", paymentItem);
@@ -187,22 +190,7 @@ public class PlaceOrderFragment extends Fragment implements View.OnClickListener
         }
     }
 
-    @OnClick()
     public void onViewClicked() {
-    }
-
-    @OnClick({R.id.img_ldate, R.id.img_rdate})
-    public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.img_ldate:
-                minusDate(txtSelectdate.getText().toString());
-                break;
-            case R.id.img_rdate:
-                addDate(txtSelectdate.getText().toString());
-                break;
-            default:
-                break;
-        }
     }
 
     private String getCurrentDate() {
@@ -245,7 +233,7 @@ public class PlaceOrderFragment extends Fragment implements View.OnClickListener
             e.printStackTrace();
         }
         day++;
-        txtSelectdate.setText("" + dt);
+        binding.txtSelectdate.setText("" + dt);
         return dt;
     }
 
@@ -271,7 +259,7 @@ public class PlaceOrderFragment extends Fragment implements View.OnClickListener
         } catch (ParseException e) {
             e.printStackTrace();
         }
-        txtSelectdate.setText("" + dt);
+        binding.txtSelectdate.setText("" + dt);
         return dt;
     }
 }

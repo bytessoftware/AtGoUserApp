@@ -13,15 +13,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import in.atgo.atgouser.R;
-import in.atgo.atgouser.activity.HomeActivity;
-import in.atgo.atgouser.adepter.SubCategoryAdp;
-import in.atgo.atgouser.model.SubCategory;
-import in.atgo.atgouser.model.SubcatItem;
-import in.atgo.atgouser.model.User;
-import in.atgo.atgouser.retrofit.APIClient;
-import in.atgo.atgouser.retrofit.GetResult;
-import in.atgo.atgouser.utils.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -32,35 +23,35 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
+import in.atgo.atgouser.R;
+import in.atgo.atgouser.activity.HomeActivity;
+import in.atgo.atgouser.adepter.SubCategoryAdp;
+import in.atgo.atgouser.databinding.FragmentSubcategoryBinding;
+import in.atgo.atgouser.model.SubCategory;
+import in.atgo.atgouser.model.SubcatItem;
+import in.atgo.atgouser.model.User;
+import in.atgo.atgouser.retrofit.APIClient;
+import in.atgo.atgouser.retrofit.GetResult;
+import in.atgo.atgouser.utils.SessionManager;
 import retrofit2.Call;
 
 public class SubCategoryFragment extends Fragment implements GetResult.MyListener, SubCategoryAdp.RecyclerTouchListener {
-    @BindView(R.id.lvl_notfound)
-    LinearLayout lvlNotfound;
-    @BindView(R.id.txt_notfound)
-    TextView txtNotfound;
-    @BindView(R.id.recycler_view)
-    RecyclerView recyclerView;
-    @BindView(R.id.txt_titel)
-    TextView txtTitel;
-    SubCategoryAdp adapter;
-    List<SubcatItem> categoryList;
-    Unbinder unbinder;
-    SessionManager sessionManager;
-    User user;
-    int cid = 0;
+    private FragmentSubcategoryBinding binding;
+    private SubCategoryAdp adapter;
+    private List<SubcatItem> categoryList;
+    private SessionManager sessionManager;
+    private User user;
+    private int cid = 0;
 
     public SubCategoryFragment() {
         // Required empty public constructor
     }
 
-    public static SubCategoryFragment newInstance() {
+    public static SubCategoryFragment newInstance(int categoryId, String title) {
         SubCategoryFragment fragment = new SubCategoryFragment();
         Bundle args = new Bundle();
-
+        args.putInt("id", categoryId);
+        args.putString("titel", title);
         fragment.setArguments(args);
         return fragment;
     }
@@ -68,58 +59,59 @@ public class SubCategoryFragment extends Fragment implements GetResult.MyListene
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_subcategory, container, false);
-        unbinder = ButterKnife.bind(this, view);
-        Bundle b = getArguments();
-        cid = b.getInt("id");
-        String titel = b.getString("titel");
-        if (titel != null) {
-            txtTitel.setText("" + titel);
-        } else {
-            txtTitel.setVisibility(View.GONE);
+
+        binding = FragmentSubcategoryBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
+        // Retrieve arguments
+        if (getArguments() != null) {
+            cid = getArguments().getInt("id", 0);
+            String title = getArguments().getString("titel");
+            if (title != null) {
+                binding.txtTitel.setText(title);
+            } else {
+                binding.txtTitel.setVisibility(View.GONE);
+            }
         }
-        HomeActivity.getInstance().setFrameMargin(60);
-        categoryList = new ArrayList<>();
+
+        // Set up session and user info
         sessionManager = new SessionManager(getActivity());
         user = sessionManager.getUserDetails();
-        recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 3));
-        recyclerView.setItemAnimator(new DefaultItemAnimator());
-        getSubCategory();
+
+        // Configure recycler view
+        categoryList = new ArrayList<>();
+        binding.recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 3));
+        binding.recyclerView.setItemAnimator(new DefaultItemAnimator());
+
+        // Adjust margin for HomeActivity frame
+        HomeActivity.getInstance().setFrameMargin(60);
+
+        // Load subcategories
+        fetchSubCategories();
+
         return view;
     }
 
-    @Override
-    public void onClickItem(View v, int cid, int scid) {
-        HomeActivity.homeActivity.showMenu();
-        Bundle args = new Bundle();
-        args.putInt("cid", cid);
-        args.putInt("scid", scid);
-        Fragment fragment = new ItemListFragment();
-        fragment.setArguments(args);
-        HomeActivity.getInstance().callFragment(fragment);
-    }
-
-    @Override
-    public void onLongClickItem(View v, int position) {
-    }
-
-    private void getSubCategory() {
+    private void fetchSubCategories() {
         HomeActivity.custPrograssbar.prograssCreate(getActivity());
+
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("category_id", cid);
-            JsonParser jsonParser = new JsonParser();
-            Call<JsonObject> call = APIClient.getInterface().getSubcategory((JsonObject) jsonParser.parse(jsonObject.toString()));
+
+            JsonParser parser = new JsonParser();
+            Call<JsonObject> call = APIClient.getInterface()
+                    .getSubcategory((JsonObject) parser.parse(jsonObject.toString()));
+
             GetResult getResult = new GetResult();
             getResult.setMyListener(this);
             getResult.callForLogin(call, "1");
+
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -129,30 +121,51 @@ public class SubCategoryFragment extends Fragment implements GetResult.MyListene
     public void callback(JsonObject result, String callNo) {
         try {
             HomeActivity.custPrograssbar.closePrograssBar();
-            if (callNo.equalsIgnoreCase("1") && result.toString() != null) {
-                Gson gson = new Gson();
-                SubCategory category = gson.fromJson(result.toString(), SubCategory.class);
-                Log.d("subcatresponse",result.toString());
-                Log.d("resResult",category.toString());
 
-                if (category.getResult().equalsIgnoreCase("true")) {
+            if ("1".equals(callNo) && result != null) {
+                Gson gson = new Gson();
+                SubCategory category = gson.fromJson(result, SubCategory.class);
+                Log.d("subcatresponse", result.toString());
+
+                if ("true".equalsIgnoreCase(category.getResult()) && category.getData() != null) {
                     categoryList = category.getData();
                     if (!categoryList.isEmpty()) {
                         adapter = new SubCategoryAdp(getActivity(), categoryList, this);
-                        recyclerView.setAdapter(adapter);
+                        binding.recyclerView.setAdapter(adapter);
+                        binding.lvlNotfound.setVisibility(View.GONE);
                     } else {
-                        lvlNotfound.setVisibility(View.VISIBLE);
-                        txtNotfound.setText("" + category.getResponseMsg());
+                        showNotFound(category.getResponseMsg());
                     }
                 } else {
-                    lvlNotfound.setVisibility(View.VISIBLE);
-                    txtNotfound.setText("" + category.getResponseMsg());
+                    showNotFound(category.getResponseMsg());
                 }
-
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void showNotFound(String message) {
+        binding.lvlNotfound.setVisibility(View.VISIBLE);
+        binding.txtNotfound.setText(message != null ? message : "No data found");
+    }
+
+    @Override
+    public void onClickItem(View v, int cid, int scid) {
+        HomeActivity.homeActivity.showMenu();
+        Bundle args = new Bundle();
+        args.putInt("cid", cid);
+        args.putInt("scid", scid);
+
+        Fragment fragment = new ItemListFragment();
+        fragment.setArguments(args);
+        HomeActivity.getInstance().callFragment(fragment);
+    }
+
+    @Override
+    public void onLongClickItem(View v, int position) {
+        // Optional: Handle long click if needed
     }
 
     @Override
@@ -160,8 +173,14 @@ public class SubCategoryFragment extends Fragment implements GetResult.MyListene
         super.onResume();
         HomeActivity.getInstance().serchviewShow();
         HomeActivity.getInstance().setFrameMargin(30);
-        if (user != null)
+        if (user != null) {
             HomeActivity.getInstance().titleChange("Welcome To AtGo");
+        }
+    }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

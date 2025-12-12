@@ -12,6 +12,8 @@ import android.widget.Spinner;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityReferlBinding;
+import in.atgo.atgouser.databinding.ActivitySelectAreaBinding;
 import in.atgo.atgouser.model.Area;
 import in.atgo.atgouser.model.AreaD;
 import in.atgo.atgouser.retrofit.APIClient;
@@ -26,26 +28,23 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class SelectAreaActivity extends AppCompatActivity implements GetResult.MyListener {
     List<AreaD> areaDS = new ArrayList<>();
-    @BindView(R.id.spinner)
-    Spinner spinner;
     String areaSelect;
     SessionManager sessionManager;
 
+    ActivitySelectAreaBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_select_area);
-        ButterKnife.bind(this);
+        binding = ActivitySelectAreaBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(SelectAreaActivity.this);
         getArea();
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 areaSelect = areaDS.get(position).getName();
@@ -55,6 +54,9 @@ public class SelectAreaActivity extends AppCompatActivity implements GetResult.M
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
             }
+        });
+        binding.btnNext.setOnClickListener(v -> {
+            startActivity(new Intent(SelectAreaActivity.this, LoginActivity.class));
         });
     }
 
@@ -82,15 +84,11 @@ public class SelectAreaActivity extends AppCompatActivity implements GetResult.M
                 }
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, arrayList);
                 dataAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                spinner.setAdapter(dataAdapter);
+                binding.spinner.setAdapter(dataAdapter);
             }
         } catch (Exception e) {
 e.printStackTrace();
         }
     }
 
-    @OnClick(R.id.btn_next)
-    public void onClick() {
-        startActivity(new Intent(SelectAreaActivity.this, LoginActivity.class));
-    }
 }

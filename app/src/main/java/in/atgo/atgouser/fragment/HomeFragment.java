@@ -32,6 +32,7 @@ import in.atgo.atgouser.adepter.NoticeAdapter;
 import in.atgo.atgouser.adepter.ReletedItemAdp;
 import in.atgo.atgouser.adepter.ReletedItemDaynamicAdp;
 import in.atgo.atgouser.database.DatabaseHelper;
+import in.atgo.atgouser.databinding.FragmentHomeBinding;
 import in.atgo.atgouser.model.BannerItem;
 import in.atgo.atgouser.model.BannerItemC;
 import in.atgo.atgouser.model.CatItem;
@@ -63,45 +64,10 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
 import in.atgo.atgouser.utils.Utiles;
 import retrofit2.Call;
 
 public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchListener, ReletedItemAdp.ItemClickListener, GetResult.MyListener, ReletedItemDaynamicAdp.ItemClickListener {
-    @BindView(R.id.viewPager)
-    AutoScrollViewPager viewPager;
-
-    @BindView(R.id.tabview)
-    TabLayout tabview;
-
-    @BindView(R.id.viewPagerC)
-    RecyclerView viewPagerC;
-/*
- @BindView(R.id.viewPagerC)
-    AutoScrollViewPager viewPagerC;
-*/
-
-    @BindView(R.id.tabviewC)
-    TabLayout tabviewC;
-
-    @BindView(R.id.recycler_view)
-    RecyclerView recyclerView;
-    @BindView(R.id.recycler_releted)
-    RecyclerView recyclerReleted;
-    @BindView(R.id.recycler_viewN)
-    RecyclerView recycler_viewN;
-    @BindView(R.id.lvl_selected)
-    LinearLayout lvlSelected;
-    @BindView(R.id.lvl_flassel)
-    LinearLayout lvlFlassel;
-    Unbinder unbinder;
-    @BindView(R.id.scl_main)
-    ScrollView sclMain;
-    @BindView(R.id.lvl_mantanasmode)
-    LinearLayout lvlMantanasmode;
     private Context mContext;
     CategoryAdp adapter;
     ReletedItemAdp adapterReletedi;
@@ -119,6 +85,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     DatabaseHelper databaseHelper;
     Handler mHandler;
      Runnable SCROLLING_RUNNABLE;
+
+     FragmentHomeBinding binding;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -127,36 +95,38 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
-        unbinder = ButterKnife.bind(this, view);
+
+        binding = FragmentHomeBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         bannerDatumList = new ArrayList<>();
         sessionManager = new SessionManager(mContext);
         databaseHelper = new DatabaseHelper(getActivity());
 
         homeListFragment = this;
-        recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 3));
+        binding.recyclerView.setLayoutManager(new GridLayoutManager(getActivity(), 3));
         LinearLayoutManager mLayoutManager1 = new LinearLayoutManager(mContext);
       //  GridLayoutManager mLayoutManager1 = new GridLayoutManager(mContext,2);
         mLayoutManager1.setOrientation(LinearLayoutManager.HORIZONTAL);
-        recyclerReleted.setLayoutManager(mLayoutManager1);
+        binding.recyclerReleted.setLayoutManager(mLayoutManager1);
      /*   LinearLayoutManager mLayoutManager2 = new LinearLayoutManager(mContext);
       //  GridLayoutManager mLayoutManager2 = new GridLayoutManager(mContext,2);
         mLayoutManager2.setOrientation(LinearLayoutManager.HORIZONTAL);
         recycler_viewN.setLayoutManager(mLayoutManager2);*/
         LinearLayoutManager mLayoutManager3 = new LinearLayoutManager(mContext);
         mLayoutManager3.setOrientation(LinearLayoutManager.HORIZONTAL);
-        viewPagerC.setLayoutManager(mLayoutManager3);
+        binding.viewPagerC.setLayoutManager(mLayoutManager3);
         categoryList = new ArrayList<>();
         adapter = new CategoryAdp(mContext, categoryList, this);
-        recyclerView.setItemAnimator(new DefaultItemAnimator());
-        recyclerView.setAdapter(adapter);
+        binding.recyclerView.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerView.setAdapter(adapter);
        // adapterReletedi = new ReletedItemAdp(mContext, Utiles.productItems, this);
         itemAdp2 = new ItemAdp2(mContext, Utiles.productItems);
-        recyclerReleted.setItemAnimator(new DefaultItemAnimator());
-        recyclerReleted.setAdapter(itemAdp2);
+        binding.recyclerReleted.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerReleted.setAdapter(itemAdp2);
         user = sessionManager.getUserDetails();
-        viewPagerC.setNestedScrollingEnabled(false);
-        viewPagerC.setItemAnimator(new DefaultItemAnimator());
+        binding.viewPagerC.setNestedScrollingEnabled(false);
+        binding.viewPagerC.setItemAnimator(new DefaultItemAnimator());
 
 
         mHandler= new Handler(Looper.getMainLooper());
@@ -165,7 +135,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             @Override
             public void run() {
                 try {
-                    recycler_viewN.smoothScrollToPosition(adapter.getItemCount());
+                    binding.recyclerViewN.smoothScrollToPosition(adapter.getItemCount());
                     mHandler.postDelayed(this, 10);
                 }catch (Exception e){
 
@@ -173,6 +143,20 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
             }
         };
+
+        binding.txtViewll.setOnClickListener(v -> {
+            CategoryFragment fragment = new CategoryFragment();
+            Bundle bundle = new Bundle();
+            bundle.putSerializable("arraylist", (Serializable) categoryList);
+            fragment.setArguments(bundle);
+            HomeActivity.getInstance().callFragment(fragment);
+        });
+
+        // CLICK 2
+        binding.txtViewllproduct.setOnClickListener(v -> {
+            PopularFragment fragmentp = new PopularFragment();
+            HomeActivity.getInstance().callFragment(fragmentp);
+        });
 
         getHome();
         getOfferSlider();
@@ -270,7 +254,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
+//        unbinder.unbind();
     }
 	 @Override
     public void onItemClick() {
@@ -295,27 +279,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         mContext.startActivity(new Intent(mContext, ItemDetailsActivity.class).putExtra("MyClass", productItem).putParcelableArrayListExtra("MyList", productItem.getPrice()));
     }
-
-    @OnClick({R.id.txt_viewll, R.id.txt_viewllproduct})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.txt_viewll:
-                CategoryFragment fragment = new CategoryFragment();
-                Bundle bundle = new Bundle();
-                bundle.putSerializable("arraylist", (Serializable) categoryList);
-                fragment.setArguments(bundle);
-                HomeActivity.getInstance().callFragment(fragment);
-                break;
-            case R.id.txt_viewllproduct:
-                PopularFragment fragmentp = new PopularFragment();
-                HomeActivity.getInstance().callFragment(fragmentp);
-                break;
-            default:
-
-                break;
-        }
-    }
-
 
     public class MyCustomPagerAdapter extends PagerAdapter {
         Context context;
@@ -519,7 +482,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             HomeActivity.getInstance().titleChange("Welcome To AtGo");
 
         if (dynamicDataList != null) {
-            setJoinPlayrList(lvlSelected, dynamicDataList);
+            setJoinPlayrList(binding.lvlSelected, dynamicDataList);
         }
        /* if (reletedItemAdp != null) {
             reletedItemAdp.notifyDataSetChanged();
@@ -552,25 +515,25 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 Gson gson = new Gson();
                 Home home = gson.fromJson(result.toString(), Home.class);
                 if (home.getResultHome().getMainData().getMaintaince() == 1) {
-                    sclMain.setVisibility(View.GONE);
-                    lvlMantanasmode.setVisibility(View.VISIBLE);
+                    binding.sclMain.setVisibility(View.GONE);
+                    binding.lvlMantanasmode.setVisibility(View.VISIBLE);
                     databaseHelper.deleteCard();
                     HomeActivity.getInstance().hideActionbar();
                     return;
                 }
-                setFlaseList(lvlFlassel,home.getResultHome().getFlashsalelist());
+                setFlaseList(binding.lvlFlassel,home.getResultHome().getFlashsalelist());
                 categoryList.addAll(home.getResultHome().getCatItems());
                 adapter = new CategoryAdp(mContext, categoryList, this);
-                recyclerView.setAdapter(adapter);
+                binding.recyclerView.setAdapter(adapter);
 
                 bannerDatumList.addAll(home.getResultHome().getBannerItems());
                 MyCustomPagerAdapter myCustomPagerAdapter = new MyCustomPagerAdapter(mContext, bannerDatumList);
-                viewPager.setAdapter(myCustomPagerAdapter);
-                viewPager.startAutoScroll();
-                viewPager.setInterval(6000);
-                viewPager.setCycle(true);
-                viewPager.setStopScrollWhenTouch(true);
-                tabview.setupWithViewPager(viewPager, true);
+                binding.viewPager.setAdapter(myCustomPagerAdapter);
+                binding.viewPager.startAutoScroll();
+                binding.viewPager.setInterval(6000);
+                binding.viewPager.setCycle(true);
+                binding.viewPager.setStopScrollWhenTouch(true);
+                binding.tabview.setupWithViewPager(binding.viewPager, true);
 
             /*    viewPagerC.setAdapter(myCustomPagerAdapter);
                 viewPagerC.startAutoScroll();
@@ -583,7 +546,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                /* reletedItemAdp = new ReletedItemAdp(mContext, home.getResultHome().getProductItems(), this);
                 recyclerReleted.setAdapter(reletedItemAdp);  */
                 itemAdp2 = new ItemAdp2(mContext, home.getResultHome().getProductItems());
-                recyclerReleted.setAdapter(itemAdp2);
+                binding.recyclerReleted.setAdapter(itemAdp2);
                 if (home.getResultHome().getRemainNotification() <= 0) {
                     HomeActivity.txtNoti.setVisibility(View.GONE);
                 } else {
@@ -596,12 +559,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 sessionManager.setStringData(SessionManager.contactUs, home.getResultHome().getMainData().getContactUs());
                 sessionManager.setStringData(SessionManager.tremcodition, home.getResultHome().getMainData().getTerms());
                 sessionManager.setIntData(SessionManager.oMin, home.getResultHome().getMainData().getoMin());
-                sessionManager.setStringData(SessionManager.razKey, home.getResultHome().getMainData().getRazKey());
+                sessionManager.setStringData(SessionManager.razKey, "rzp_live_RDrCwUm76Zy63H");
                 sessionManager.setStringData(SessionManager.tax, home.getResultHome().getMainData().getTax());
                 HomeActivity.getInstance().setTxtWallet(home.getResultHome().getWallet()+"");
                 Utiles.productItems = home.getResultHome().getProductItems();
                 dynamicDataList = home.getResultHome().getDynamicData();
-                setJoinPlayrList(lvlSelected, dynamicDataList);
+                setJoinPlayrList(binding.lvlSelected, dynamicDataList);
             }
             if (callNo.equalsIgnoreCase("2")) {
                 HomeActivity.custPrograssbar.closePrograssBar();
@@ -613,23 +576,23 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 CouponAd myCustomPagerAdapter = new CouponAd(mContext, offerDatumList);
                 LinearLayoutManager mLayoutManager3 = new LinearLayoutManager(mContext);
                 mLayoutManager3.setOrientation(LinearLayoutManager.HORIZONTAL);
-                viewPagerC.setLayoutManager(mLayoutManager3);
-                viewPagerC.setAdapter(myCustomPagerAdapter);
+                binding.viewPagerC.setLayoutManager(mLayoutManager3);
+                binding.viewPagerC.setAdapter(myCustomPagerAdapter);
                 Timer timer=new Timer();
                 timer.schedule(new TimerTask() {
                     @Override
                     public void run() {
-                        if(viewPagerC!=null){
+                        if(binding.viewPagerC!=null){
                             try {
 
                                 if(mLayoutManager3.findFirstCompletelyVisibleItemPosition()<(myCustomPagerAdapter.getItemCount()-1)){
-                                    mLayoutManager3.smoothScrollToPosition(viewPagerC,new RecyclerView.State(),mLayoutManager3.findFirstVisibleItemPosition()+1);
+                                    mLayoutManager3.smoothScrollToPosition(binding.viewPagerC,new RecyclerView.State(),mLayoutManager3.findFirstVisibleItemPosition()+1);
                                 }
                                 else  if(mLayoutManager3.findFirstCompletelyVisibleItemPosition()>(myCustomPagerAdapter.getItemCount()-1)){
-                                    mLayoutManager3.smoothScrollToPosition(viewPagerC,new RecyclerView.State(),0);
+                                    mLayoutManager3.smoothScrollToPosition(binding.viewPagerC,new RecyclerView.State(),0);
                                 }
                                 else {
-                                    mLayoutManager3.smoothScrollToPosition(viewPagerC,new RecyclerView.State(),0);
+                                    mLayoutManager3.smoothScrollToPosition(binding.viewPagerC,new RecyclerView.State(),0);
 
                                 }
 
@@ -654,10 +617,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 LinearLayoutManager mLayoutManager2 = new LinearLayoutManager(mContext);
                 //  GridLayoutManager mLayoutManager2 = new GridLayoutManager(mContext,2);
                 mLayoutManager2.setOrientation(LinearLayoutManager.HORIZONTAL);
-                recycler_viewN.setLayoutManager(mLayoutManager2);
-                recycler_viewN.setItemAnimator(new DefaultItemAnimator());
+                binding.recyclerViewN.setLayoutManager(mLayoutManager2);
+                binding.recyclerViewN.setItemAnimator(new DefaultItemAnimator());
 
-                recycler_viewN.setAdapter(adapter);
+                binding.recyclerViewN.setAdapter(adapter);
 
               /*  recycler_viewN.post(new Runnable() {
                     @Override
@@ -668,7 +631,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 });*/
 
 
-                recycler_viewN.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                binding.recyclerViewN.addOnScrollListener(new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                         super.onScrolled(recyclerView, dx, dy);

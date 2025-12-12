@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.activity.AddressActivity;
 import in.atgo.atgouser.activity.HomeActivity;
+import in.atgo.atgouser.databinding.FragmentAddressBinding;
 import in.atgo.atgouser.model.Address;
 import in.atgo.atgouser.model.AddressData;
 import in.atgo.atgouser.model.RestResponse;
@@ -35,21 +36,13 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import in.atgo.atgouser.utils.Utiles;
 import retrofit2.Call;
 
 public class AddressFragment extends Fragment implements GetResult.MyListener {
-    @BindView(R.id.txt_notfound)
-    TextView txtNotfound;
-    @BindView(R.id.lvl_notfound)
-    LinearLayout lvlNotfound;
-    @BindView(R.id.recycle_address)
-    RecyclerView recycleAddress;
-    @BindView(R.id.btn_addaddress)
-    TextView btnAddaddress;
+
+    private FragmentAddressBinding binding;
+
     User user;
     SessionManager sessionManager;
     CustPrograssbar custPrograssbar;
@@ -70,23 +63,25 @@ public class AddressFragment extends Fragment implements GetResult.MyListener {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_address, container, false);
-        ButterKnife.bind(this, view);
+        binding = FragmentAddressBinding.inflate(inflater, container, false);
+
         user = new User();
         sessionManager = new SessionManager(getActivity());
         user = sessionManager.getUserDetails();
         custPrograssbar = new CustPrograssbar();
         LinearLayoutManager recyclerLayoutManager = new LinearLayoutManager(getActivity());
-        recycleAddress.setLayoutManager(recyclerLayoutManager);
+        binding.recycleAddress.setLayoutManager(recyclerLayoutManager);
+
+        binding.btnAddaddress.setOnClickListener(v -> {
+            Utiles.isRef = false;
+            startActivity(new Intent(getActivity(), AddressActivity.class));
+        });
+
         getAddress();
-        return view;
+        return binding.getRoot();
     }
 
-    @OnClick(R.id.btn_addaddress)
-    public void onViewClicked() {
-        Utiles.isRef = false;
-        startActivity(new Intent(getActivity(), AddressActivity.class));
-    }
+
 
     public class SelectAdrsAdapter extends
             RecyclerView.Adapter<SelectAdrsAdapter.ViewHolder> {
@@ -103,9 +98,7 @@ public class AddressFragment extends Fragment implements GetResult.MyListener {
                                              int viewType) {
             View view = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.selectaddress_item, parent, false);
-            ViewHolder viewHolder =
-                    new ViewHolder(view);
-            return viewHolder;
+            return new ViewHolder(view);
         }
 
         @Override
@@ -126,20 +119,17 @@ public class AddressFragment extends Fragment implements GetResult.MyListener {
         }
 
         public class ViewHolder extends RecyclerView.ViewHolder {
-            @BindView(R.id.offer_select)
             RadioButton offerSelect;
-            @BindView(R.id.txt_addressname)
-            TextView txtAddressname;
-            @BindView(R.id.txt_addressful)
-            TextView txtAddressful;
-            @BindView(R.id.txt_change)
-            ImageView txtChange;
-            @BindView(R.id.txt_delete)
-            ImageView txtDelete;
+            TextView txtAddressname, txtAddressful;
+            ImageView txtChange, txtDelete;
 
             public ViewHolder(View view) {
                 super(view);
-                ButterKnife.bind(this, view);
+                offerSelect = view.findViewById(R.id.offer_select);
+                txtAddressname = view.findViewById(R.id.txt_addressname);
+                txtAddressful = view.findViewById(R.id.txt_addressful);
+                txtChange = view.findViewById(R.id.txt_change);
+                txtDelete = view.findViewById(R.id.txt_delete);
                 offerSelect.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -209,14 +199,14 @@ public class AddressFragment extends Fragment implements GetResult.MyListener {
                 AddressData addressData = gson.fromJson(result.toString(), AddressData.class);
                 if (addressData.getResult().equalsIgnoreCase("true")) {
                     if (!addressData.getResultData().isEmpty()) {
-                        lvlNotfound.setVisibility(View.GONE);
+                        binding.lvlNotfound.setVisibility(View.GONE);
                         addressList = addressData.getResultData();
                         adapter = new SelectAdrsAdapter(addressList);
-                        recycleAddress.setAdapter(adapter);
+                        binding.recycleAddress.setAdapter(adapter);
                     }
                 } else {
-                    lvlNotfound.setVisibility(View.VISIBLE);
-                    txtNotfound.setText("" + addressData.getResponseMsg());
+                    binding.lvlNotfound.setVisibility(View.VISIBLE);
+                    binding.txtNotfound.setText("" + addressData.getResponseMsg());
                 }
             } catch (Exception e) {
                 e.toString();
@@ -229,8 +219,8 @@ public class AddressFragment extends Fragment implements GetResult.MyListener {
                 if (restResponse.getResult().equalsIgnoreCase("true")) {
                     addressList.remove(positionAdd);
                     if(!addressList.isEmpty()){
-                        lvlNotfound.setVisibility(View.VISIBLE);
-                        txtNotfound.setText("Address Not Found!!");
+                        binding.lvlNotfound.setVisibility(View.VISIBLE);
+                        binding.txtNotfound.setText("Address Not Found!!");
                     }
                     adapter.notifyDataSetChanged();
                 }

@@ -6,126 +6,97 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.widget.ViewPager2;
 
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityInfoBinding;
 import in.atgo.atgouser.fragment.Info1Fragment;
 import in.atgo.atgouser.fragment.Info2Fragment;
 import in.atgo.atgouser.fragment.Info3Fragment;
+import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.utils.SessionManager;
-import com.merhold.extensiblepageindicator.ExtensiblePageIndicator;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
+import me.relex.circleindicator.CircleIndicator3;
 
 public class InfoActivity extends AppCompatActivity {
 
-
-    public static ViewPager vpPager;
+    public static ViewPager2 vpPager;
     MyPagerAdapter adapterViewPager;
     public static TextView btnNext;
-    @BindView(R.id.btn_skip)
-    TextView btnSkip;
     int selectPage = 0;
     SessionManager sessionManager;
+
+    ActivityInfoBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_info);
-        ButterKnife.bind(this);
+        binding = ActivityInfoBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         btnNext = findViewById(R.id.btn_next);
         vpPager = findViewById(R.id.vpPager);
+
         sessionManager = new SessionManager(InfoActivity.this);
-        adapterViewPager = new MyPagerAdapter(getSupportFragmentManager());
+
+        adapterViewPager = new MyPagerAdapter(this);
         vpPager.setAdapter(adapterViewPager);
-        ExtensiblePageIndicator extensiblePageIndicator = (ExtensiblePageIndicator) findViewById(R.id.flexibleIndicator);
-        extensiblePageIndicator.initViewPager(vpPager);
-        vpPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
 
-            }
+        // --- Circle Indicator 3 for ViewPager2 ---
+        CircleIndicator3 indicator = findViewById(R.id.flexibleIndicator);
+        indicator.setViewPager(vpPager);
 
+        // --- Page Change Logic ---
+        vpPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
+                super.onPageSelected(position);
                 selectPage = position;
 
                 if (position == 0 || position == 1) {
-                    btnSkip.setVisibility(View.VISIBLE);
+                    binding.btnSkip.setVisibility(View.VISIBLE);
                     btnNext.setText("Next");
                 } else if (position == 2) {
-                    btnSkip.setVisibility(View.GONE);
+                    binding.btnSkip.setVisibility(View.GONE);
                     btnNext.setText("Finish");
                 }
             }
+        });
 
-            @Override
-            public void onPageScrollStateChanged(int state) {
+        // --- Next Button Logic ---
+        btnNext.setOnClickListener(v -> {
+            if (selectPage == 0) {
+                vpPager.setCurrentItem(1);
+            } else if (selectPage == 1) {
+                vpPager.setCurrentItem(2);
+            } else if (selectPage == 2) {
+                sessionManager.setBooleanData(isopen, true);
+                startActivity(new Intent(InfoActivity.this, LoginActivity.class));
+                finish();
             }
+        });
+
+        // --- Skip Button Logic ---
+        binding.btnSkip.setOnClickListener(v -> {
+            sessionManager.setBooleanData(isopen, true);
+            startActivity(new Intent(InfoActivity.this, LoginActivity.class));
+            finish();
         });
     }
 
-    @OnClick({R.id.btn_next, R.id.btn_skip})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.btn_next:
-                if (selectPage == 0) {
-                    vpPager.setCurrentItem(1);
-                } else if (selectPage == 1) {
-                    vpPager.setCurrentItem(2);
-                } else if (selectPage == 2) {
-                    sessionManager.setBooleanData(isopen, true);
-            /*        User user = new User();
-                    user.setId("0");
-                    user.setName("User");
-                    user.setEmail("user@gmail.com");
-                    user.setMobile("+91 8888888888");*/
-               //     sessionManager.setUserDetails(user);
-                    startActivity(new Intent(InfoActivity.this, LoginActivity.class));
-                    finish();
-                }
-                break;
-            case R.id.btn_skip:
-                sessionManager.setBooleanData(isopen, true);
-              /*  sessionManager.setBooleanData(isopen, true);
-                User user = new User();
-                user.setId("0");
-                user.setName("User");
-                user.setEmail("user@gmail.com");
-                user.setMobile("+91 8888888888");
-                sessionManager.setUserDetails(user);*/
-                startActivity(new Intent(InfoActivity.this, LoginActivity.class));
-                finish();
-                break;
-            default:
-                break;
-        }
-    }
+    // ---------------- Adapter For ViewPager2 ----------------
+    public class MyPagerAdapter extends androidx.viewpager2.adapter.FragmentStateAdapter {
 
-    public class MyPagerAdapter extends FragmentPagerAdapter {
-        private int anInt = 3;
-
-        public MyPagerAdapter(FragmentManager fragmentManager) {
-            super(fragmentManager);
+        public MyPagerAdapter(AppCompatActivity activity) {
+            super(activity);
         }
 
         @Override
-        public int getCount() {
-            return anInt;
-        }
-
-        @Override
-        public Fragment getItem(int position) {
-
+        public Fragment createFragment(int position) {
             switch (position) {
                 case 0:
                     return Info1Fragment.newInstance();
@@ -133,23 +104,13 @@ public class InfoActivity extends AppCompatActivity {
                     return Info2Fragment.newInstance();
                 case 2:
                     return Info3Fragment.newInstance();
-                default:
-                    return null;
             }
-
+            return Info1Fragment.newInstance();
         }
 
         @Override
-        public CharSequence getPageTitle(int position) {
-            Log.e("page", "" + position);
-            return "Page " + position;
+        public int getItemCount() {
+            return 3;
         }
-
-        @Override
-        public Object instantiateItem(ViewGroup container, int position) {
-            Fragment fragment = (Fragment) super.instantiateItem(container, position);
-            return fragment;
-        }
-
     }
 }

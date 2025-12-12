@@ -24,6 +24,8 @@ import androidx.core.app.ActivityCompat;
 
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityAboutsBinding;
+import in.atgo.atgouser.databinding.ActivityOrderDetailsBinding;
 import in.atgo.atgouser.model.MyOrder;
 import in.atgo.atgouser.model.Productinfo;
 import in.atgo.atgouser.model.RestResponse;
@@ -35,7 +37,7 @@ import in.atgo.atgouser.utils.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.kofigyan.stateprogressbar.StateProgressBar;
+//import com.kofigyan.stateprogressbar.StateProgressBar;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -44,8 +46,6 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 public class MyOrderListActivity extends BaseActivity implements GetResult.MyListener {
@@ -54,45 +54,9 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
     SessionManager sessionManager;
     String oid;
     String id;
-    @BindView(R.id.txt_orderid)
-    TextView txtOrderid;
-    @BindView(R.id.txt_subtotal)
-    TextView txtSubtotal;
-    @BindView(R.id.txt_date)
-    TextView txtDate;
-    @BindView(R.id.txt_delivery)
-    TextView txtDelivery;
-    @BindView(R.id.txt_timeslot)
-    TextView txtTimeslot;
-    @BindView(R.id.txt_tax)
-    TextView txtTax;
-    @BindView(R.id.txt_tattt)
-    TextView txtTattt;
-    @BindView(R.id.txt_qty)
-    TextView txtQty;
-    @BindView(R.id.txt_total)
-    TextView txtTotal;
-    @BindView(R.id.lvl_items)
-    LinearLayout lvlItems;
-    @BindView(R.id.lvl_data)
-    LinearLayout lvlData;
-    @BindView(R.id.txt_stutus)
-    TextView txtStutus;
-    @BindView(R.id.txt_ptype)
-    TextView txtPtype;
-    @BindView(R.id.txt_pikupmyself)
-    TextView txtPikupmyself;
-    @BindView(R.id.txt_coupon)
-    TextView txtCoupon;
-    @BindView(R.id.lvlcouponcode)
-    LinearLayout lvlCouponcode;
-    @BindView(R.id.txt_Address)
-    TextView txtAddress;
-    @BindView(R.id.txt_wdiscount)
-    TextView txtWdiscount;
     String phonecall;
-    @BindView(R.id.time_view)
-    StateProgressBar timeView;
+ /*   @BindView(R.id.time_view)
+    StateProgressBar timeView;*/
     CustPrograssbar custPrograssbar;
     public static MyOrderListActivity orderListActivity = null;
 
@@ -100,13 +64,16 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
         return orderListActivity;
     }
 
+    ActivityOrderDetailsBinding binding;
+
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_order_details);
+        binding = ActivityOrderDetailsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, 1);
-        ButterKnife.bind(this);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("OrderList ");
         getSupportActionBar().setElevation(0);
@@ -114,8 +81,8 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
         sessionManager = new SessionManager(MyOrderListActivity.this);
         user = sessionManager.getUserDetails();
         String[] descriptionData = {"Pending", "Ready to Ship", "Delivered"};
-        timeView.setStateDescriptionData(descriptionData);
-        timeView.checkStateCompleted(true);
+    /*    timeView.setStateDescriptionData(descriptionData);
+        timeView.checkStateCompleted(true);*/
         Intent intent = getIntent();
         id = intent.getStringExtra("oid");
         getHistry(id);
@@ -147,36 +114,36 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
                 if (myOrder.getResult().equals("true")) {
                     list.addAll(myOrder.getProductinfo());
                     if (myOrder.getpMethod().equalsIgnoreCase(getResources().getString(R.string.pic_myslf))) {
-                        RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) lvlData.getLayoutParams();
+                        RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) binding.lvlData.getLayoutParams();
                         params.setMargins(0, 0, 0, 100);
-                        lvlData.setLayoutParams(params);
-                        txtPikupmyself.setVisibility(View.VISIBLE);
+                        binding.lvlData.setLayoutParams(params);
+                        binding.txtPikupmyself.setVisibility(View.VISIBLE);
                     } else {
-                        txtPikupmyself.setVisibility(View.GONE);
+                        binding.txtPikupmyself.setVisibility(View.GONE);
 
                     }
                     phonecall = myOrder.getRiderMobile();
-                    txtOrderid.setText("" + myOrder.getmOrderid());
-                    txtCoupon.setText(sessionManager.getStringData(currncy)+ myOrder.getCounponDiscount());
-                    txtStutus.setText("" + myOrder.getStatus());
-                    txtDate.setText("" + myOrder.getOrderDate());
-                    txtTimeslot.setText("" + myOrder.getTimesloat());
-                    txtDelivery.setText("" + sessionManager.getStringData(currncy) + myOrder.getdCharge());
-                    txtPtype.setText(" " + myOrder.getpMethod() + " ");
-                    txtQty.setText("" + list.size());
-                    txtAddress.setText("" + myOrder.getAddress());
-                    txtWdiscount.setText("" + myOrder.getWalletDiscount());
+                    binding.txtOrderid.setText("" + myOrder.getmOrderid());
+                    binding.txtCoupon.setText(sessionManager.getStringData(currncy)+ myOrder.getCounponDiscount());
+                    binding.txtStutus.setText("" + myOrder.getStatus());
+                    binding.txtDate.setText("" + myOrder.getOrderDate());
+                    binding.txtTimeslot.setText("" + myOrder.getTimesloat());
+                    binding.txtDelivery.setText("" + sessionManager.getStringData(currncy) + myOrder.getdCharge());
+                    binding.txtPtype.setText(" " + myOrder.getpMethod() + " ");
+                    binding.txtQty.setText("" + list.size());
+                    binding.txtAddress.setText("" + myOrder.getAddress());
+                    binding.txtWdiscount.setText("" + myOrder.getWalletDiscount());
                     double tex = ((myOrder.getSubTotal()) / 100.0f) * myOrder.getTax();
-                    txtTax.setText(sessionManager.getStringData(currncy) + new DecimalFormat("##.##").format(tex));
-                    txtTattt.setText("Tax(" + myOrder.getTax() + " %):");
+                    binding.txtTax.setText(sessionManager.getStringData(currncy) + new DecimalFormat("##.##").format(tex));
+                    binding.txtTattt.setText("Tax(" + myOrder.getTax() + " %):");
 
-                    txtSubtotal.setText("" + sessionManager.getStringData(currncy) + new DecimalFormat("##.##").format(myOrder.getSubTotal()));
-                    txtTotal.setText("" + sessionManager.getStringData(currncy) + new DecimalFormat("##.##").format(myOrder.getTotalAmt()));
+                    binding.txtSubtotal.setText("" + sessionManager.getStringData(currncy) + new DecimalFormat("##.##").format(myOrder.getSubTotal()));
+                    binding.txtTotal.setText("" + sessionManager.getStringData(currncy) + new DecimalFormat("##.##").format(myOrder.getTotalAmt()));
                     oid = myOrder.getmOrderid();
                     if(myOrder.getCounponDiscount().equalsIgnoreCase("0")){
-                        lvlCouponcode.setVisibility(View.GONE);
+                        binding.lvlcouponcode.setVisibility(View.GONE);
                     }else {
-                        lvlCouponcode.setVisibility(View.VISIBLE);
+                        binding.lvlcouponcode.setVisibility(View.VISIBLE);
 
                     }
                     if (myOrder.getmIsrated().equalsIgnoreCase("No") && myOrder.getStatus().equalsIgnoreCase("completed")) {
@@ -189,7 +156,7 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
                     } else {
                         itemC.setVisible(false);
                     }
-                    if ( myOrder.getpMethod().equalsIgnoreCase(getResources().getString(R.string.pic_myslf))) {
+                 /*   if ( myOrder.getpMethod().equalsIgnoreCase(getResources().getString(R.string.pic_myslf))) {
                         timeView.setVisibility(View.GONE);
                     }
 
@@ -201,8 +168,8 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
                         timeView.setCurrentStateNumber(StateProgressBar.StateNumber.THREE);
                     } else if (myOrder.getStatus().equalsIgnoreCase("cancelled")) {
                         timeView.setVisibility(View.GONE);
-                    }
-                    setOrderList(lvlItems, list);
+                    }*/
+                    setOrderList(binding.lvlItems, list);
                 }else {
                     custPrograssbar.closePrograssBar();
 
@@ -265,27 +232,34 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
 
-        switch (item.getItemId()) {
-            case R.id.item_rates:
-                startActivity(new Intent(MyOrderListActivity.this, RatesActivity.class).putExtra("oid", oid));
-                return true;
-            case R.id.item_cancel:
-                Intent intent = new Intent(Intent.ACTION_CALL);
-                intent.setData(Uri.parse("tel:" + phonecall));
-                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+        int id = item.getItemId();
 
-                    requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, 1);
+        if (id == R.id.item_rates) {
+            startActivity(new Intent(MyOrderListActivity.this, RatesActivity.class)
+                    .putExtra("oid", oid));
+            return true;
 
-                    return true;
-                }
-                startActivity(intent);
+        } else if (id == R.id.item_cancel) {
+
+            Intent intent = new Intent(Intent.ACTION_CALL);
+            intent.setData(Uri.parse("tel:" + phonecall));
+
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
+                    != PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, 1);
                 return true;
-            case android.R.id.home:
-                finish();
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+            }
+
+            startActivity(intent);
+            return true;
+
+        } else if (id == android.R.id.home) {
+            finish();
+            return true;
         }
+
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

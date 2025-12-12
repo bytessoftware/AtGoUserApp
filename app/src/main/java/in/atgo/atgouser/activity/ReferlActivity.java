@@ -7,14 +7,17 @@ import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
-import in.atgo.atgouser.BuildConfig;
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityRazorpayBinding;
+import in.atgo.atgouser.databinding.ActivityReferlBinding;
 import in.atgo.atgouser.model.RestResponse;
 import in.atgo.atgouser.model.User;
 import in.atgo.atgouser.retrofit.APIClient;
 import in.atgo.atgouser.retrofit.GetResult;
 import in.atgo.atgouser.utils.CustPrograssbar;
 import in.atgo.atgouser.utils.SessionManager;
+
+import com.google.firebase.encoders.json.BuildConfig;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -24,41 +27,60 @@ import org.json.JSONObject;
 
 import java.util.Objects;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class ReferlActivity extends BaseActivity implements GetResult.MyListener {
-
-    @BindView(R.id.txt_t1)
-    TextView txtT1;
-    @BindView(R.id.txt_t2)
-    TextView txtT2;
-    @BindView(R.id.txt_t3)
-    TextView txtT3;
-    @BindView(R.id.txt_code)
-    TextView txtCode;
-    @BindView(R.id.txt_share)
-    TextView txtShare;
-
-    @BindView(R.id.txt_copy)
-    TextView txtCopy;
 
     User user;
     SessionManager sessionManager;
     CustPrograssbar custPrograssbar;
 
+    ActivityReferlBinding binding;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_referl);
-        ButterKnife.bind(this);
+        binding = ActivityReferlBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().setTitle("Refer & Earn");
         sessionManager = new SessionManager(ReferlActivity.this);
         custPrograssbar = new CustPrograssbar();
         user = sessionManager.getUserDetails();
         getData();
+
+        binding.txtShare.setOnClickListener(v -> {
+            try {
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                shareIntent.putExtra(Intent.EXTRA_SUBJECT, "My application name");
+
+                String shareMessage =
+                        "Hey! Now use our app to share with your family or friends. "
+                                + "User will get wallet amount on your 1st successful order. "
+                                + "Enter my referral code *" + binding.txtCode.getText().toString()
+                                + "* & Enjoy your shopping !!!";
+
+                shareMessage = shareMessage + " https://play.google.com/store/apps/details?id="
+                        + BuildConfig.APPLICATION_ID + "\n\n";
+
+                shareIntent.putExtra(Intent.EXTRA_TEXT, shareMessage);
+
+                startActivity(Intent.createChooser(shareIntent, "choose one"));
+
+            } catch (Exception e) {
+                Log.e("error", Objects.requireNonNull(e.getMessage()));
+            }
+        });
+
+        binding.txtCode.setOnClickListener(v -> {
+            // Add your action if required
+        });
+
+        binding.txtCopy.setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            cm.setText(binding.txtCode.getText().toString());
+        });
     }
 
     private void getData() {
@@ -85,9 +107,9 @@ public class ReferlActivity extends BaseActivity implements GetResult.MyListener
                 Gson gson = new Gson();
                 RestResponse restResponse = gson.fromJson(result.toString(), RestResponse.class);
                 if (restResponse.getResult().equalsIgnoreCase("true")) {
-                    txtT2.setText("Friends get " + sessionManager.getStringData(SessionManager.currncy) + restResponse.getRefercredit() + " on their first Order");
-                    txtT3.setText("You get " + sessionManager.getStringData(SessionManager.currncy) + restResponse.getSignupcredit() + " on your wallet");
-                    txtCode.setText("" + restResponse.getCode());
+                    binding.txtT2.setText("Friends get " + sessionManager.getStringData(SessionManager.currncy) + restResponse.getRefercredit() + " on their first Order");
+                    binding.txtT3.setText("You get " + sessionManager.getStringData(SessionManager.currncy) + restResponse.getSignupcredit() + " on your wallet");
+                    binding.txtCode.setText("" + restResponse.getCode());
 
                 }
 
@@ -97,7 +119,7 @@ public class ReferlActivity extends BaseActivity implements GetResult.MyListener
         }
     }
 
-    @OnClick({R.id.txt_share, R.id.txt_code, R.id.txt_copy})
+   /* @OnClick({R.id.txt_share, R.id.txt_code, R.id.txt_copy})
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.txt_share:
@@ -118,10 +140,10 @@ public class ReferlActivity extends BaseActivity implements GetResult.MyListener
                 break;
             case R.id.txt_copy:
                 ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                cm.setText(txtCode.getText().toString());
+                cm.setText(binding.txtCode.getText().toString());
                 break;
             default:
                 break;
         }
-    }
+    }*/
 }

@@ -37,8 +37,18 @@
         android:layout_marginLeft="20dp"
         android:layout_marginRight="20dp"
         android:layout_marginTop="48dp"
-        android:background="@drawable/rzp_green_button"
         android:text="Next"
         android:textAllCaps="false"
         android:textColor="@color/colorWhite" />
+   <!-- <Button
+        android:id="@+id/btn_next"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/rzp_green_button"
+        android:text="Next"
+        android:textAllCaps="false"
+        android:textColor="@color/colorWhite" />-->
 </LinearLayout>

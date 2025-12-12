@@ -9,6 +9,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
+import in.atgo.atgouser.databinding.ActivityNotificationBinding;
+import in.atgo.atgouser.databinding.ActivityNotificationDetailsBinding;
 import in.atgo.atgouser.model.Noti;
 import in.atgo.atgouser.model.ReadNoti;
 import in.atgo.atgouser.model.User;
@@ -22,37 +24,30 @@ import com.google.gson.JsonParser;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 public class NotificationDetailsActivity extends AppCompatActivity implements GetResult.MyListener {
     Noti noti;
-    @BindView(R.id.img_noti)
-    ImageView imgNoti;
-    @BindView(R.id.txt_date)
-    TextView txtDate;
-    @BindView(R.id.txt_titel)
-    TextView txtTitel;
-    @BindView(R.id.txt_desc)
-    TextView txtDesc;
     User user;
     SessionManager sessionManager;
 
+    ActivityNotificationDetailsBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_notification_details);
+        binding = ActivityNotificationDetailsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("Notification Details");
-        ButterKnife.bind(this);
+
         sessionManager = new SessionManager(NotificationDetailsActivity.this);
         user = sessionManager.getUserDetails();
         noti = getIntent().getParcelableExtra("myclass");
-        txtTitel.setText("" + noti.getTitle());
-        txtDate.setText("" + noti.getDate());
-        txtDesc.setText("" + noti.getMsg());
-        Glide.with(this).asBitmap().load(APIClient.baseUrl + noti.getImg()).placeholder(R.drawable.empty_noti).into(imgNoti);
+        binding.txtTitel.setText("" + noti.getTitle());
+        binding.txtDate.setText("" + noti.getDate());
+        binding.txtDesc.setText("" + noti.getMsg());
+        Glide.with(this).asBitmap().load(APIClient.baseUrl + noti.getImg()).placeholder(R.drawable.empty_noti).into(binding.imgNoti);
         readNotification(noti.getId());
     }
 

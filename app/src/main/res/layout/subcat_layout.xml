@@ -6,12 +6,17 @@
     android:orientation="vertical"
     >
 
-    <de.hdodenhof.circleimageview.CircleImageView
+<!--    <de.hdodenhof.circleimageview.CircleImageView
         android:id="@+id/Scimg"
         android:layout_width="60dp"
         android:layout_height="60dp"
         android:layout_gravity="center"
-        android:src="@drawable/ic_tick_mark"/>
+        android:src="@drawable/ic_tick_mark"/>-->
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/Scimg"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="center"/>
 
     <TextView
         android:id="@+id/title"

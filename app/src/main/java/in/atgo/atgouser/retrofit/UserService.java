@@ -7,10 +7,16 @@ import com.google.gson.JsonObject;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import in.atgo.atgouser.model.OtpRequest;
+import in.atgo.atgouser.model.OtpResponse;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.POST;
+import retrofit2.http.Part;
 import retrofit2.http.Query;
 
 public interface UserService {
@@ -29,6 +35,8 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "loginotp.php")
     Call<JsonObject> getLogin(@Body JsonObject object);
+    @POST(APIClient.APPEND_URL + "verify_otp.php")
+    Call<JsonObject> verifyLogin(@Body JsonObject object);
 
     @POST(APIClient.APPEND_URL + "forgot.php")
     Call<JsonObject> getForgot(@Body JsonObject object);
@@ -48,8 +56,24 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "search.php")
     Call<JsonObject> getSearch(@Body JsonObject object);
 
+  /*  @POST(APIClient.APPEND_URL + "profile.php")
+    Call<JsonObject> updateProfile(@Body JsonObject object);*/
+
+    @Multipart
     @POST(APIClient.APPEND_URL + "profile.php")
-    Call<JsonObject> updateProfile(@Body JsonObject object);
+    Call<JsonObject> updateProfile(
+            @Part("uid") RequestBody uid,
+            @Part("name") RequestBody name,
+            @Part("email") RequestBody email,
+            @Part("mobile") RequestBody mobile,
+            @Part("ccode") RequestBody ccode,
+            @Part("imei") RequestBody imei,
+            @Part("password") RequestBody password,
+            @Part MultipartBody.Part photo
+    );
+
+    @POST(APIClient.APPEND_URL + "delete_profile.php")
+    Call<JsonObject> deleteProfile(@Body JsonObject object);
 
     @POST(APIClient.APPEND_URL + "order.php")
     Call<JsonObject> order(@Body JsonObject object);
@@ -133,5 +157,10 @@ public interface UserService {
             @Query("apikey") String apikey,
             @Query("peid") String peid,
             @Query("templateid") String templateid
+    );
+
+    @POST(APIClient.APPEND_URL+"login_otp.php") // Your new endpoint path
+    Call<OtpResponse> sendOtp(
+            @Body OtpRequest requestBody // Use the Request Model and the @Body annotation
     );
 }

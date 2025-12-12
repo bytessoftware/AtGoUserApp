@@ -35,6 +35,8 @@ import androidx.fragment.app.FragmentManager;
 
 import in.atgo.atgouser.R;
 import in.atgo.atgouser.database.DatabaseHelper;
+import in.atgo.atgouser.databinding.ActivityForgotBinding;
+import in.atgo.atgouser.databinding.ActivityHomeBinding;
 import in.atgo.atgouser.fragment.AddressFragment;
 import in.atgo.atgouser.fragment.CardFragment;
 import in.atgo.atgouser.fragment.HomeFragment;
@@ -46,13 +48,10 @@ import in.atgo.atgouser.utils.CustPrograssbar;
 import in.atgo.atgouser.utils.SessionManager;
 import com.google.android.material.appbar.AppBarLayout;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-
 
 public class HomeActivity extends AppCompatActivity {
-    @BindView(R.id.ed_search)
+
+  /*  @BindView(R.id.ed_search)
     EditText edSearch;
     @BindView(R.id.img_search)
     ImageView imgSearch;
@@ -124,7 +123,7 @@ public class HomeActivity extends AppCompatActivity {
     @BindView(R.id.txt_countcard)
     TextView txtCountcard;
     @BindView(R.id.img_noti)
-    ImageView imgNoti;
+    ImageView imgNoti;*/
     User user;
     public static TextView txtCountcard1;
     public static HomeActivity homeActivity = null;
@@ -134,11 +133,13 @@ public class HomeActivity extends AppCompatActivity {
     DatabaseHelper databaseHelper;
     SessionManager sessionManager;
 
+    ActivityHomeBinding binding;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_home);
-        ButterKnife.bind(this);
+        binding = ActivityHomeBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         txtNoti = findViewById(R.id.txt_noti);
         custPrograssbar = new CustPrograssbar();
@@ -147,17 +148,18 @@ public class HomeActivity extends AppCompatActivity {
         user = sessionManager.getUserDetails();
         homeActivity = this;
         setDrawer();
-        rltWht.setOnClickListener(new View.OnClickListener() {
+        binding.appBarHome.rltWht.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 whatsappsendmsg();
 
             }
         });
-        rltCall.setOnClickListener(new View.OnClickListener() {
+        binding.appBarHome.rltCall.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String phone_number = "+918004329325";
+//                String phone_number = "+918004329325";
+                String phone_number = "+917065360993";
 
                 // Getting instance of Intent with action as ACTION_CALL
                 Intent phone_intent = new Intent(Intent.ACTION_DIAL);
@@ -170,10 +172,152 @@ public class HomeActivity extends AppCompatActivity {
             }
         });
 
+        setupClicks();
+
+    }
+
+    private void setupClicks() {
+
+        binding.mycupon.setOnClickListener(v -> {
+            startActivity(new Intent(HomeActivity.this, CoupunActivity.class)
+                    .putExtra("home","home"));
+        });
+
+        binding.imgClose.setOnClickListener(v -> {
+            // close button
+        });
+
+        binding.mywallet.setOnClickListener(v -> {
+            if (sessionManager.getBooleanData(login)) {
+                startActivity(new Intent(HomeActivity.this, WalletActivity.class)
+                        .putExtra("wallat", binding.navHeader.txtWallet.getText().toString()));
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+            }
+        });
+
+        binding.refer.setOnClickListener(v -> {
+            if (sessionManager.getBooleanData(login)) {
+                startActivity(new Intent(HomeActivity.this, ReferlActivity.class));
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+            }
+        });
+
+        binding.lvlHome.setOnClickListener(v -> {
+            binding.appBarHome.lvlActionsearch.setVisibility(View.VISIBLE);
+            titleChange();
+            binding.appBarHome.edSearch.setText("");
+            Fragment fragment = new HomeFragment();
+            callFragment(fragment);
+        });
+
+        binding.myprofile.setOnClickListener(v -> {
+            titleChange();
+            if (sessionManager.getBooleanData(login)) {
+                startActivity(new Intent(HomeActivity.this, ProfileActivity.class));
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+            }
+        });
+
+        binding.myoder.setOnClickListener(v -> {
+            titleChange();
+            if (sessionManager.getBooleanData(login)) {
+                binding.appBarHome.lvlActionsearch.setVisibility(View.GONE);
+                Fragment fragment = new MyOrderFragment();
+                callFragment(fragment);
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+            }
+        });
+
+        binding.address.setOnClickListener(v -> {
+            titleChange();
+            if (sessionManager.getBooleanData(login)) {
+                binding.appBarHome.lvlActionsearch.setVisibility(View.GONE);
+                isSelect = false;
+                Fragment fragment = new AddressFragment();
+                callFragment(fragment);
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+            }
+        });
+
+        binding.feedback.setOnClickListener(v -> {
+            titleChange();
+            if (sessionManager.getBooleanData(login)) {
+                startActivity(new Intent(HomeActivity.this, FeedBackActivity.class));
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+            }
+        });
+
+        binding.contect.setOnClickListener(v -> {
+            titleChange();
+            startActivity(new Intent(HomeActivity.this, ContectusActivity.class));
+        });
+
+        binding.logout.setOnClickListener(v -> {
+            if (sessionManager.getBooleanData(login)) {
+                sessionManager.logoutUser();
+                databaseHelper.deleteCard();
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+                finish();
+            } else {
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+                finish();
+            }
+        });
+
+        binding.appBarHome.imgSearch.setOnClickListener(v -> {
+            if (!binding.appBarHome.edSearch.getText().toString().trim().isEmpty()) {
+                Bundle args = new Bundle();
+                args.putInt("id", 0);
+                args.putString("search",
+                        binding.appBarHome.edSearch.getText().toString().trim());
+                Fragment fragment = new ItemListFragment();
+                fragment.setArguments(args);
+                callFragment(fragment);
+            }
+        });
+
+        binding.appBarHome.imgCart.setOnClickListener(v -> {
+            binding.appBarHome.txtActiontitle.setVisibility(View.VISIBLE);
+            binding.appBarHome.rltNoti.setVisibility(View.GONE);
+            binding.appBarHome.rltCall.setVisibility(View.VISIBLE);
+            binding.appBarHome.rltCart.setVisibility(View.VISIBLE);
+            binding.appBarHome.txtActiontitle.setText("MyCart");
+            Fragment fragment = new CardFragment();
+            callFragment(fragment);
+        });
+
+        binding.appBarHome.imgNoti.setOnClickListener(v -> {
+            titleChange();
+            startActivity(new Intent(HomeActivity.this, NotificationActivity.class));
+        });
+
+        binding.share.setOnClickListener(v -> shareApp());
+
+        binding.about.setOnClickListener(v -> {
+            titleChange();
+            startActivity(new Intent(HomeActivity.this, AboutsActivity.class));
+        });
+
+        binding.privecy.setOnClickListener(v -> {
+            titleChange();
+            startActivity(new Intent(HomeActivity.this, PrivecyPolicyActivity.class));
+        });
+
+        binding.termcondition.setOnClickListener(v -> {
+            titleChange();
+            startActivity(new Intent(HomeActivity.this, TramsAndConditionActivity.class));
+        });
 
     }
     void whatsappsendmsg(){
-        String contact = "+91 8004329325"; // use country code with your phone number
+//        String contact = "+91 8004329325"; // use country code with your phone number
+        String contact = "+91 7065360993"; // use country code with your phone number
         String url = "https://api.whatsapp.com/send?phone=" + contact;
         try {
             PackageManager pm = getPackageManager();
@@ -200,43 +344,43 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     public void showMenu() {
-        rltNoti.setVisibility(View.GONE);
-        rltCall.setVisibility(View.VISIBLE);
-        rltCart.setVisibility(View.VISIBLE);
+        binding.appBarHome.rltNoti.setVisibility(View.GONE);
+        binding.appBarHome.rltCall.setVisibility(View.VISIBLE);
+        binding.appBarHome.rltCart.setVisibility(View.VISIBLE);
     }
 
     public void setFrameMargin(int top) {
-        CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams) lvlMainhome.getLayoutParams();
+        CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams) binding.appBarHome.lvlMainhome.getLayoutParams();
         params.setMargins(0, top, 0, 0);
-        lvlMainhome.setLayoutParams(params);
+        binding.appBarHome.lvlMainhome.setLayoutParams(params);
     }
 
     public void setTxtWallet(String wallet) {
         if (sessionManager.getBooleanData(login)) {
-            txtWallet.setVisibility(View.VISIBLE);
+            binding.navHeader.txtWallet.setVisibility(View.VISIBLE);
         } else {
-            txtWallet.setVisibility(View.GONE);
+            binding.navHeader.txtWallet.setVisibility(View.GONE);
         }
-        txtWallet.setText(sessionManager.getStringData(currncy) + wallet);
+        binding.navHeader.txtWallet.setText(sessionManager.getStringData(currncy) + wallet);
     }
 
     @SuppressLint("SetTextI18n")
     private void setDrawer() {
-        setSupportActionBar(toolbar);
+        setSupportActionBar(binding.appBarHome.toolbar);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
-                this, drawerLayout, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
-        drawerLayout.addDrawerListener(toggle);
+                this, binding.drawerLayout, binding.appBarHome.toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
+        binding.drawerLayout.addDrawerListener(toggle);
         toggle.syncState();
         getSupportActionBar().setHomeButtonEnabled(true);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeAsUpIndicator(R.drawable.ic_menu_icon);
         char first = user.getName().charAt(0);
         Log.e("first", "-->" + first);
-        txtfirstl.setText("" + first);
+        binding.navHeader.txtfirstl.setText("" + first);
 
-        txtMob.setText("" + user.getMobile());
-        txtName.setText("" + user.getName());
-        txtEmail.setText("" );
+        binding.navHeader.txtMob.setText("" + user.getMobile());
+        binding.navHeader.txtName.setText("" + user.getName());
+        binding.navHeader.txtEmail.setText("" );
 
         titleChange();
         txtCountcard1 = findViewById(R.id.txt_countcard);
@@ -251,19 +395,19 @@ public class HomeActivity extends AppCompatActivity {
         fragmentManager.beginTransaction().replace(R.id.fragment_frame, fragment).addToBackStack("HomePage").commit();
         addTextWatcher();
         if (sessionManager.getBooleanData(login)) {
-            txtLogintitel.setText("Logout");
+            binding.txtLogintitel.setText("Logout");
         } else {
-            txtLogintitel.setText("Login");
+            binding.txtLogintitel.setText("Login");
 
         }
     }
 
     public EditText passThisEditText() {
-        return edSearch;
+        return binding.appBarHome.edSearch;
     }
 
     private void addTextWatcher() {
-        edSearch.addTextChangedListener(new TextWatcher() {
+        binding.appBarHome.edSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
@@ -274,7 +418,7 @@ public class HomeActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (edSearch.getText().toString().trim().length() == 0) {
+                if (binding.appBarHome.edSearch.getText().toString().trim().length() == 0) {
 
                     Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.fragment_frame);
                     if (fragment instanceof HomeFragment && fragment.isVisible()) {
@@ -286,16 +430,16 @@ public class HomeActivity extends AppCompatActivity {
                 }
             }
         });
-        edSearch.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+        binding.appBarHome.edSearch.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    if (edSearch.getText().toString().trim().length() != 0) {
+                    if (binding.appBarHome.edSearch.getText().toString().trim().length() != 0) {
                         Bundle args;
                         Fragment fragment;
                         args = new Bundle();
                         args.putInt("id", 0);
-                        args.putString("search", edSearch.getText().toString().trim());
+                        args.putString("search", binding.appBarHome.edSearch.getText().toString().trim());
                         fragment = new ItemListFragment();
                         fragment.setArguments(args);
                         callFragment(fragment);
@@ -311,8 +455,8 @@ public class HomeActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START);
+        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            binding.drawerLayout.closeDrawer(GravityCompat.START);
         } else {
             Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.fragment_frame);
             if (fragment instanceof HomeFragment && fragment.isVisible()) {
@@ -331,54 +475,54 @@ public class HomeActivity extends AppCompatActivity {
             }
 
             if (fragment instanceof OrderSumrryFragment && fragment.isVisible()) {
-                edSearch.setText("");
-                lvlActionsearch.setVisibility(View.GONE);
+                binding.appBarHome.edSearch.setText("");
+                binding.appBarHome.lvlActionsearch.setVisibility(View.GONE);
             } else if (fragment instanceof AddressFragment && fragment.isVisible()) {
-                edSearch.setText("");
+                binding.appBarHome.edSearch.setText("");
             } else {
-                edSearch.setText("");
+                binding.appBarHome.edSearch.setText("");
             }
             if (ItemListFragment.itemListFragment == null) {
-                rltNoti.setVisibility(View.VISIBLE);
-                rltCall.setVisibility(View.VISIBLE);
-                rltCart.setVisibility(View.VISIBLE);
+                binding.appBarHome.rltNoti.setVisibility(View.VISIBLE);
+                binding.appBarHome.rltCall.setVisibility(View.VISIBLE);
+                binding.appBarHome.rltCart.setVisibility(View.VISIBLE);
             }
         }
     }
 
     public void setdata() {
-        rltNoti.setVisibility(View.VISIBLE);
-        rltCall.setVisibility(View.VISIBLE);
-        rltCart.setVisibility(View.VISIBLE);
+        binding.appBarHome.rltNoti.setVisibility(View.VISIBLE);
+        binding.appBarHome.rltCall.setVisibility(View.VISIBLE);
+        binding.appBarHome.rltCart.setVisibility(View.VISIBLE);
     }
 
     public void hideActionbar() {
-        appBarLayout.setVisibility(View.GONE);
-        lvlHidecart.setVisibility(View.GONE);
-        drawer.setVisibility(View.GONE);
+        binding.appBarHome.appBarLayout.setVisibility(View.GONE);
+        binding.appBarHome.lvlHidecart.setVisibility(View.GONE);
+        binding.drawer.setVisibility(View.GONE);
     }
 
     public void serchviewHide() {
-        lvlActionsearch.setVisibility(View.GONE);
+        binding.appBarHome.lvlActionsearch.setVisibility(View.GONE);
     }
 
     public void serchviewShow() {
-        lvlActionsearch.setVisibility(View.VISIBLE);
+        binding.appBarHome.lvlActionsearch.setVisibility(View.VISIBLE);
     }
 
     public void titleChange(String s) {
-        txtActiontitle.setText(s);
+        binding.appBarHome.txtActiontitle.setText(s);
     }
 
     public void titleChange() {
-        txtActiontitle.setText("Welcome TO AtGO ");
+        binding.appBarHome.txtActiontitle.setText("Welcome TO AtGO ");
     }
 
 
     public void callFragment(Fragment fragmentClass) {
         FragmentManager fragmentManager = getSupportFragmentManager();
         fragmentManager.beginTransaction().replace(R.id.fragment_frame, fragmentClass).addToBackStack("adds").commit();
-        drawerLayout.closeDrawer(GravityCompat.START);
+        binding.drawerLayout.closeDrawer(GravityCompat.START);
     }
 
     private void shareApp() {
@@ -395,7 +539,7 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    @SuppressLint("SetTextI18n")
+/*    @SuppressLint("SetTextI18n")
     @OnClick({R.id.mycupon,R.id.img_close, R.id.myprofile, R.id.myoder, R.id.address, R.id.feedback, R.id.contect, R.id.logout, R.id.about, R.id.privecy, R.id.img_search, R.id.img_cart, R.id.img_noti, R.id.lvl_home, R.id.share, R.id.termcondition, R.id.mywallet, R.id.refer})
     public void onViewClicked(View view) {
         Fragment fragment;
@@ -421,9 +565,9 @@ public class HomeActivity extends AppCompatActivity {
                 }
                 break;
             case R.id.lvl_home:
-                lvlActionsearch.setVisibility(View.VISIBLE);
+                binding.appBarHome.lvlActionsearch.setVisibility(View.VISIBLE);
                 titleChange();
-                edSearch.setText("");
+                binding.appBarHome.edSearch.setText("");
                 fragment = new HomeFragment();
                 callFragment(fragment);
                 break;
@@ -440,7 +584,7 @@ public class HomeActivity extends AppCompatActivity {
                 titleChange();
 
                 if (sessionManager.getBooleanData(login)) {
-                    lvlActionsearch.setVisibility(View.GONE);
+                    binding.appBarHome.lvlActionsearch.setVisibility(View.GONE);
                     fragment = new MyOrderFragment();
                     callFragment(fragment);
                 } else {
@@ -451,15 +595,15 @@ public class HomeActivity extends AppCompatActivity {
                 titleChange();
 
                 if (sessionManager.getBooleanData(login)) {
-                    lvlActionsearch.setVisibility(View.GONE);
+                    binding.appBarHome.lvlActionsearch.setVisibility(View.GONE);
                     isSelect = false;
                     fragment = new AddressFragment();
                     callFragment(fragment);
                 } else {
-                 /*   lvlActionsearch.setVisibility(View.GONE);
+                 *//*   lvlActionsearch.setVisibility(View.GONE);
                     isSelect = false;
                     fragment = new AddressFragment();
-                    callFragment(fragment);*/
+                    callFragment(fragment);*//*
                    startActivity(new Intent(HomeActivity.this, LoginActivity.class));
                 }
                 break;
@@ -489,10 +633,10 @@ public class HomeActivity extends AppCompatActivity {
                 }
                 break;
             case R.id.img_search:
-                if (edSearch.getText().toString().trim().length() != 0) {
+                if (binding.appBarHome.edSearch.getText().toString().trim().length() != 0) {
                     args = new Bundle();
                     args.putInt("id", 0);
-                    args.putString("search", edSearch.getText().toString().trim());
+                    args.putString("search", binding.appBarHome.edSearch.getText().toString().trim());
                     fragment = new ItemListFragment();
                     fragment.setArguments(args);
                     callFragment(fragment);
@@ -501,11 +645,11 @@ public class HomeActivity extends AppCompatActivity {
                 }
                 break;
             case R.id.img_cart:
-                txtActiontitle.setVisibility(View.VISIBLE);
-                rltNoti.setVisibility(View.GONE);
-                rltCall.setVisibility(View.VISIBLE);
-                rltCart.setVisibility(View.VISIBLE);
-                txtActiontitle.setText("MyCart");
+                binding.appBarHome.txtActiontitle.setVisibility(View.VISIBLE);
+                binding.appBarHome.rltNoti.setVisibility(View.GONE);
+                binding.appBarHome.rltCall.setVisibility(View.VISIBLE);
+                binding.appBarHome.rltCart.setVisibility(View.VISIBLE);
+                binding.appBarHome.txtActiontitle.setText("MyCart");
                 fragment = new CardFragment();
                 callFragment(fragment);
                 break;
@@ -535,8 +679,8 @@ public class HomeActivity extends AppCompatActivity {
             default:
                 break;
         }
-        drawerLayout.closeDrawer(GravityCompat.START);
-    }
+        binding.drawerLayout.closeDrawer(GravityCompat.START);
+    }*/
 
     public static void notificationCount(int i) {
         if (i <= 0) {
