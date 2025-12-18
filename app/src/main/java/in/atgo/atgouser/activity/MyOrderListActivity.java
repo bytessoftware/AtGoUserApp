@@ -44,6 +44,7 @@ import org.json.JSONObject;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import retrofit2.Call;
@@ -81,6 +82,15 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
         sessionManager = new SessionManager(MyOrderListActivity.this);
         user = sessionManager.getUserDetails();
         String[] descriptionData = {"Pending", "Ready to Ship", "Delivered"};
+        List<String> steps = Arrays.asList(
+                "Pending",
+                "Ready to Ship",
+                "Delivered"
+        );
+
+        binding.timeView.setSteps(steps);
+//        binding.timeView.go(1, true);   // animate = true
+
     /*    timeView.setStateDescriptionData(descriptionData);
         timeView.checkStateCompleted(true);*/
         Intent intent = getIntent();
@@ -156,19 +166,25 @@ public class MyOrderListActivity extends BaseActivity implements GetResult.MyLis
                     } else {
                         itemC.setVisible(false);
                     }
-                 /*   if ( myOrder.getpMethod().equalsIgnoreCase(getResources().getString(R.string.pic_myslf))) {
-                        timeView.setVisibility(View.GONE);
+                    if ( myOrder.getpMethod().equalsIgnoreCase(getResources().getString(R.string.pic_myslf))) {
+                        binding.timeView.setVisibility(View.GONE);
                     }
 
                     if (myOrder.getStatus().equalsIgnoreCase("Pending")) {
-                        timeView.setCurrentStateNumber(StateProgressBar.StateNumber.ONE);
+//                        binding.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.ONE);
+                        binding.timeView.setVisibility(View.VISIBLE);
+                        binding.timeView.go(0, true);
                     } else if (myOrder.getStatus().equalsIgnoreCase("processing")) {
-                        timeView.setCurrentStateNumber(StateProgressBar.StateNumber.TWO);
+                        binding.timeView.setVisibility(View.VISIBLE);
+                        binding.timeView.go(1, true);
+//                        binding.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.TWO);
                     } else if (myOrder.getStatus().equalsIgnoreCase("completed")) {
-                        timeView.setCurrentStateNumber(StateProgressBar.StateNumber.THREE);
+                        binding.timeView.setVisibility(View.VISIBLE);
+                        binding.timeView.go(2, true);
+//                        binding.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.THREE);
                     } else if (myOrder.getStatus().equalsIgnoreCase("cancelled")) {
-                        timeView.setVisibility(View.GONE);
-                    }*/
+                        binding.timeView.setVisibility(View.GONE);
+                    }
                     setOrderList(binding.lvlItems, list);
                 }else {
                     custPrograssbar.closePrograssBar();

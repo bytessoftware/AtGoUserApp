@@ -96,6 +96,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging:24.1.0'
     implementation 'com.github.Drjacky:ImagePicker:2.3.22'
 
+    implementation "com.github.shuhart:stepview:1.5.1"
+
 
     // OneSignal
     implementation 'com.onesignal:OneSignal:4.8.6'

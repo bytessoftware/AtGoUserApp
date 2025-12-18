@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
@@ -348,6 +349,27 @@
                         android:background="@color/colorGrey" />
                 </LinearLayout>
 
+                <com.shuhart.stepview.StepView
+                    android:id="@+id/time_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="80dp"
+                    android:layout_marginTop="10dp"
+                    app:sv_stepPadding="1dp"
+                    app:sv_selectedCircleColor="#3DBA42"
+                    app:sv_selectedTextColor="#3DBA42"
+                    app:sv_selectedStepNumberColor="#FFFFFF"
+                    app:sv_stepLineWidth="1dp"
+                    app:sv_doneCircleColor="#3DBA42"
+                    app:sv_nextTextColor="@color/colorAccent"
+                    app:sv_nextStepLineColor="@color/colorGrey"
+                    app:sv_doneStepLineColor="@color/colorAccent"
+                    app:sv_doneCircleRadius="12dp"
+                    app:sv_selectedCircleRadius="12dp"
+                    app:sv_stepViewStyle="@style/StepView"
+                    app:sv_doneStepMarkColor="@color/colorWhite"
+                    app:sv_stepNumberTextSize="12sp"
+                    app:sv_animationType="Line"
+                    app:sv_doneTextColor="#3DBA42"/>
 <!--
                 <com.kofigyan.stateprogressbar.StateProgressBar
                     android:id="@+id/time_view"
