@@ -273,7 +273,7 @@ public class VerifyPhoneActivity extends AppCompatActivity implements GetResult.
 //                            Toast.makeText(this, "Otp Verified", Toast.LENGTH_SHORT).show();
                             sessionManager.setUserDetails(response.getUser());
                             sessionManager.setBooleanData(SessionManager.login,true);
-//                            OneSignal.sendTag("userId", response.getUser().getId());
+                            OneSignal.sendTag("userId", response.getUser().getId());
                             startActivity(new Intent(VerifyPhoneActivity.this, HomeActivity.class));
                             finish();
 

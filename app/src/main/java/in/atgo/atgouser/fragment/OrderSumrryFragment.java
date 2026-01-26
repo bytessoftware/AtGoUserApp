@@ -10,9 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -23,17 +20,14 @@ import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
 import com.bumptech.glide.Glide;
 import in.atgo.atgouser.R;
-import in.atgo.atgouser.activity.AddressActivity;
 import in.atgo.atgouser.activity.CoupunActivity;
 import in.atgo.atgouser.activity.HomeActivity;
 import in.atgo.atgouser.activity.PaypalActivity;
 import in.atgo.atgouser.activity.RazerpayActivity;
-import in.atgo.atgouser.adepter.ReletedItemDaynamicAdp;
 import in.atgo.atgouser.database.DatabaseHelper;
 import in.atgo.atgouser.database.MyCart;
 import in.atgo.atgouser.databinding.CustomeSumrryBinding;
 import in.atgo.atgouser.databinding.FragmentOrderSumrryBinding;
-import in.atgo.atgouser.databinding.ReleteditemDaynemicCustomeBinding;
 import in.atgo.atgouser.model.Address;
 import in.atgo.atgouser.model.AddressData;
 import in.atgo.atgouser.model.PaymentItem;

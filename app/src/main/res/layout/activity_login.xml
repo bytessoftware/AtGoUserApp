@@ -65,6 +65,7 @@
                     android:drawablePadding="10dp"
                     android:hint="Mobile No"
                     android:inputType="phone"
+                    android:maxLength="10"
                     android:padding="12dp"
                     android:textColor="@color/colorGrey2"
                     android:textColorHint="@color/colorGrey" />
